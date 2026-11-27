@@ -51,8 +51,10 @@ export default function Login() {
         if (data.session) router.replace(next);
         else setNotice("Check your email for a link to confirm your account.");
       } else if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/login` });
-        if (error) throw error;
+        const res = await fetch("/api/auth/reset-password", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }),
+        });
+        if (!res.ok) throw new Error("Couldn't send the reset email. Please try again.");
         setNotice("If that email has an account, a reset link is on its way.");
       } else {
         const { error } = await supabase.auth.updateUser({ password });

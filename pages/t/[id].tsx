@@ -74,6 +74,12 @@ export default function Editor() {
       .then(({ data }) => setSuggestions((data ?? []) as Suggestion[]));
   }, [session, id]);
 
+  // Links in notification emails open a specific tab.
+  useEffect(() => {
+    const t = router.query.tab;
+    if (t === "memories" || t === "details" || t === "design") setTab(t);
+  }, [router.query.tab]);
+
   // Back from Stripe: the payment confirmation can take a few seconds to arrive.
   const upgradedReturn = router.query.upgraded === "1";
   useEffect(() => {
