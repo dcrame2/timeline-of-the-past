@@ -19,6 +19,9 @@ export default function Example() {
         <title>Example timeline · Timeline That</title>
         <meta name="description" content="See what a Timeline That page looks like, in all five templates." />
       </Head>
+      <Link href="/#templates" className="exback">
+        <span aria-hidden>←</span> Back<span className="long"> to Timeline That</span>
+      </Link>
       <TimelineView key={t + mode} timeline={demoTimeline(t, mode)} moments={demoMoments} photos={demoPhotos} coverSrc={demoCover} full />
       <div className="exbar">
         <Link href="/" className="logo">timeline<i>that</i></Link>

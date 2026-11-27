@@ -321,3 +321,9 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 @media(max-width:480px){.cards{grid-template-columns:1fr}.topbar .btn.sm{padding:7px 12px;font-size:12.5px}}
 @media(min-width:901px){.mpreview{display:none}}
 @media(max-width:900px){.app.design{display:flex;flex-direction:column}.app.design .stage{order:-1}}
+
+/* example page: always-visible way back to the marketing site */
+.exback{position:fixed;top:16px;left:16px;z-index:10;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;background:#0D1828;color:#F3EEE7;border:1px solid var(--line);font:600 14px Inter,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:border-color .2s}
+.exback:hover{border-color:var(--accent)}
+.exback span[aria-hidden]{color:var(--accent)}
+@media(max-width:560px){.exback{top:10px;left:10px;padding:8px 13px}.exback .long{display:none}}
