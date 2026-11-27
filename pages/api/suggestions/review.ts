@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { jpegSize } from "@/lib/jpegSize";
 import { requestUser, serviceClient } from "@/lib/server";
 
 /** The owner approves a suggested memory (it becomes a moment) or declines it (it's deleted). */
@@ -20,12 +21,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   if (req.body?.action !== "approve") return res.status(400).json({ error: "Unknown action." });
 
-  // Move the photos into the owner's folder so they're managed like any other photo.
-  const moved: string[] = [];
+  // Move the photos into the owner's folder so they're managed like any other photo, and record each one's size
+  // so templates can show it at its own shape.
+  const moved: { path: string; width: number | null; height: number | null }[] = [];
   for (const from of s.photo_paths as string[]) {
     const to = `${user.id}/${t.id}/${crypto.randomUUID()}.jpg`;
     const { error } = await db.storage.from("photos").move(from, to);
-    if (!error) moved.push(to);
+    if (error) continue;
+    const { data: file } = await db.storage.from("photos").download(to);
+    const size = file ? jpegSize(new Uint8Array(await file.arrayBuffer())) : null;
+    moved.push({ path: to, width: size?.width ?? null, height: size?.height ?? null });
   }
   const { data: last } = await db.from("moments").select("position").eq("timeline_id", t.id).order("position", { ascending: false }).limit(1).maybeSingle();
   const { data: moment, error } = await db.from("moments").insert({
@@ -37,7 +42,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(500).json({ error: "Couldn't add that memory. Please try again." });
   }
   const photos = moved.length
-    ? (await db.from("photos").insert(moved.map((storage_path, position) => ({ timeline_id: t.id, moment_id: moment.id, storage_path, position }))).select()).data ?? []
+    ? (await db.from("photos").insert(moved.map((m, position) => ({
+        timeline_id: t.id, moment_id: moment.id, storage_path: m.path, width: m.width, height: m.height, position,
+      }))).select()).data ?? []
     : [];
   await db.from("suggestions").delete().eq("id", s.id);
   return res.status(200).json({ moment, photos });
