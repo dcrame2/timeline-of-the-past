@@ -52,8 +52,15 @@ export const authOptions: NextAuthOptions = {
 
         client.close();
 
-        const returnedUser = { user: { ...user } };
-        console.log(returnedUser, "USASAA");
+        const returnedUser = {
+          user: {
+            _id: user._id,
+            email: user.email,
+            username: user.username,
+            firstName: user.firstName,
+            lastName: user.lastName,
+          },
+        };
 
         return Promise.resolve(returnedUser);
       },
@@ -71,8 +78,6 @@ export const authOptions: NextAuthOptions = {
     },
     //TODO: password is being returned in session, we may want to remove that
     async session({ session, token }) {
-      // console.log(session, "Session things");
-      // console.log(token, "TOKEN things");
       if (token && token.user) {
         session.user = token.user;
       }

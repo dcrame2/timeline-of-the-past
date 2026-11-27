@@ -1,0 +1,104 @@
+/* Timeline templates. One renderer (components/TimelineView.tsx), five looks.
+   Everything adjustable comes in as a --t-* variable from lib/types.ts designStyle(). */
+.tl{--t-accent:#F27B35;--t-display:'Fraunces',serif;--t-body:'Inter',sans-serif;--t-bg:#FAF6EF;--t-ink:#211C17;--t-r:6px;--t-h:1;--t-gap:1;--t-filter:none;
+  position:relative;overflow:hidden;min-height:100%;background:var(--t-bg);color:var(--t-ink);font-family:var(--t-body);padding:calc(30px*var(--t-gap)) 22px;font-size:13px;line-height:1.5;transition:background .4s,color .4s}
+.tl *{box-sizing:border-box;margin:0}
+.tl[data-mode=dark]{--t-bg:#151B26;--t-ink:#F3EEE7}
+.tl .col{max-width:480px;margin:0 auto}
+.tl.full{min-height:100vh;padding-block:calc(56px*var(--t-gap))}
+.tl.full .col{zoom:1.6}
+@media(max-width:860px){.tl.full .col{zoom:1.25}}
+@media(max-width:560px){.tl.full .col{zoom:1}.tl.full{padding-block:calc(34px*var(--t-gap))}}
+.tl .cover{display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 auto 14px;border:3px solid var(--t-accent);filter:var(--t-filter)}
+.tl h1{font-family:var(--t-display);font-weight:400;font-size:calc(32px*var(--t-h)*var(--t-hx,1));line-height:1.05;text-align:center;animation:t-up .7s both}
+.tl .yrs{text-align:center;color:var(--t-accent);letter-spacing:.2em;text-transform:uppercase;font-size:11px;margin-top:6px;animation:t-up .7s .15s both}
+.tl .intro{text-align:center;opacity:.75;max-width:34em;margin:12px auto 0;white-space:pre-line;animation:t-up .7s .25s both}
+.tl header{margin-bottom:calc(26px*var(--t-gap))}
+.tl .empty{text-align:center;opacity:.5;padding:30px 0}
+.tl .m{margin-bottom:calc(24px*var(--t-gap))}
+.tl.reveal .m:not(.in){opacity:0}
+.tl.reveal .m.in{animation:t-up .7s both}
+.tl.reveal .m.now,.tl.reveal .m.now *,.tl.reveal .m.now::before,.tl.reveal .m.now::after{animation:none!important}
+.tl .m h3{font-family:var(--t-display);font-size:calc(19px*var(--t-h)*var(--t-hx,1));font-weight:400;line-height:1.15}
+.tl .m time{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--t-accent)}
+.tl .m p{opacity:.72;margin:4px 0 9px;white-space:pre-line}
+.tl .pics{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tl .pics[data-n="1"]{grid-template-columns:1fr}
+.tl .pics .ph{aspect-ratio:4/3;border-radius:var(--t-r);overflow:hidden;background:rgba(127,127,127,.15);transition:transform .3s}
+.tl .pics[data-n="1"] .ph{aspect-ratio:3/2}
+.tl .pics .ph img{display:block;width:100%;height:100%;object-fit:cover;filter:var(--t-filter)}
+.tl .pics .ph:hover{transform:scale(1.03)}
+@keyframes t-up{from{opacity:0;transform:translateY(16px)}}
+
+/* 1 storybook: a spine that draws itself */
+.tl.storybook .m{position:relative;padding-left:16px}
+.tl.storybook .m::after{content:"";position:absolute;left:0;top:6px;bottom:calc(-24px*var(--t-gap));width:1.5px;background:var(--t-accent);transform-origin:top}
+.tl.storybook .m:last-child::after{bottom:0}
+.tl.storybook .m::before{content:"";position:absolute;left:-4px;top:4px;width:9.5px;height:9.5px;border-radius:9px;background:var(--t-accent);z-index:1}
+.tl.reveal.storybook .m.in::after{animation:t-grow .9s both}
+.tl.reveal.storybook .m.in::before{animation:t-pop .5s both}
+@keyframes t-grow{from{transform:scaleY(0)}}
+@keyframes t-pop{0%{transform:scale(0)}70%{transform:scale(1.5)}}
+
+/* 2 scrapbook: polaroids drop onto the page */
+.tl.scrapbook{--t-display:'Caveat',cursive;--t-bg:#EFE6D6;--t-hx:1.3;background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px);background-size:14px 14px}
+.tl.scrapbook[data-mode=dark]{--t-bg:#1E2530;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px)}
+.tl.scrapbook .pics{gap:12px;padding:4px}
+.tl.scrapbook .pics .ph{--rot:-3deg;border:6px solid #fff;border-bottom-width:22px;background:#fff;box-shadow:0 10px 18px -10px rgba(0,0,0,.6);transform:rotate(var(--rot))}
+.tl.scrapbook .pics .ph:nth-child(even){--rot:2.5deg}
+.tl.scrapbook .pics[data-n="1"] .ph{--rot:-1.5deg}
+.tl.reveal.scrapbook .m.in .ph{animation:t-drop .7s cubic-bezier(.2,1.4,.4,1) .15s both}
+.tl.reveal.scrapbook .m.in .ph:nth-child(even){animation-delay:.3s}
+.tl.scrapbook .pics .ph:hover{transform:rotate(0) scale(1.06);z-index:2}
+.tl.scrapbook h1::after{content:"";display:block;width:90px;height:16px;margin:4px auto 0;background:var(--t-accent);opacity:.55;transform:rotate(-2deg)}
+@keyframes t-drop{from{opacity:0;transform:translateY(-40px) rotate(-14deg) scale(1.15)}}
+
+/* 3 gallery: photo-first, slow zoom on the lead photo */
+.tl.gallery{--t-display:'Playfair Display',serif;--t-bg:#F4F1EC;padding-inline:0}
+.tl.gallery[data-mode=dark]{--t-bg:#0E0E10}
+.tl.gallery header,.tl.gallery .m>:not(.pics){padding-inline:22px}
+.tl.gallery h1{text-align:left;font-size:calc(38px*var(--t-h)*var(--t-hx,1));animation:t-wide 1.2s both}
+.tl.gallery .yrs,.tl.gallery .intro{text-align:left;margin-inline:0}
+.tl.gallery .cover{margin-inline:22px 0}
+.tl.gallery .m{display:flex;flex-direction:column}
+.tl.gallery .pics{order:-1;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:10px}
+.tl.gallery .pics .ph{border-radius:0;aspect-ratio:1}
+.tl.gallery .pics .ph:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.tl.gallery .pics .ph:first-child img{animation:t-ken 9s ease-in-out infinite alternate}
+.tl.gallery .pics .ph:hover{transform:none}
+@keyframes t-wide{from{opacity:0;letter-spacing:.3em}}
+@keyframes t-ken{to{transform:scale(1.18) translate(2%,-2%)}}
+
+/* 4 filmstrip: a vertical reel of frames */
+.tl.filmstrip{--t-display:'Space Grotesk',sans-serif;--t-bg:#ECE9E4}
+.tl.filmstrip[data-mode=dark]{--t-bg:#101319;--hole:#4A5568}
+.tl.filmstrip h1{text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.tl.filmstrip .ms{padding:18px 34px;background-color:#0A0A0A;color:#fff;
+  background-image:linear-gradient(180deg,var(--hole,var(--t-bg)) 0 10px,transparent 10px),linear-gradient(180deg,var(--hole,var(--t-bg)) 0 10px,transparent 10px);background-size:9px 22px;background-repeat:repeat-y;background-position:12px 0,calc(100% - 12px) 0;animation:t-flick 4s steps(1) infinite}
+.tl.filmstrip .m{display:flex;flex-direction:column;margin:0;padding:calc(12px*var(--t-gap)) 0;border-bottom:3px solid #000}
+.tl.filmstrip .m:last-child{border:0}
+.tl.reveal.filmstrip .m.in{animation:t-reel .8s both}
+.tl.filmstrip .pics{order:-1;margin-bottom:9px}
+.tl.filmstrip .m p{margin-bottom:0}
+.tl.filmstrip .empty{color:#fff}
+@keyframes t-reel{from{opacity:0;transform:translateY(70px)}}
+@keyframes t-flick{0%,100%{filter:none}48%{filter:brightness(1.12)}50%{filter:brightness(.94)}}
+
+/* 5 party: loud colour, bouncy cards */
+.tl.party{--t-display:'Fredoka',sans-serif;--t-bg:#FFF4DF;--t-r:16px}
+.tl.party[data-mode=dark]{--t-bg:#1B1440}
+.tl.party h1{font-weight:600;font-size:calc(40px*var(--t-h)*var(--t-hx,1));color:var(--t-accent);animation:t-wob 2.4s ease-in-out infinite alternate;transform-origin:50% 100%}
+.tl.party .m{background:var(--t-accent);color:#1b1206;border-radius:22px;padding:14px;rotate:-1.2deg;transition:rotate .25s,scale .25s}
+.tl.party .m:nth-child(3n+2){background:#34D1BF;rotate:1.4deg}
+.tl.party .m:nth-child(3n){background:#FFC53D;rotate:-.6deg}
+.tl.reveal.party .m.in{animation:t-bounce .7s cubic-bezier(.2,1.6,.4,1) both}
+.tl.party .m time{color:inherit;font-weight:700;opacity:.7}
+.tl.party .m h3{font-weight:600}
+.tl.party .m:hover{rotate:0deg;scale:1.02}
+@keyframes t-bounce{from{opacity:0;transform:scale(.5) translateY(30px)}}
+@keyframes t-wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+
+/* animation levels */
+.tl[data-anim=off] *,.tl[data-anim=off] *::before,.tl[data-anim=off] *::after{animation:none!important}
+.tl[data-anim=subtle].party h1,.tl[data-anim=subtle].gallery .ph img,.tl[data-anim=subtle].filmstrip .ms{animation:none}
+@media(prefers-reduced-motion:reduce){.tl *,.tl *::before,.tl *::after{animation:none!important}.tl.reveal .m:not(.in){opacity:1}}

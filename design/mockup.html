@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline That — design direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&family=DM+Serif+Display&family=Space+Grotesk:wght@400;600&family=Fredoka:wght@400;600&family=Playfair+Display:wght@400;700&family=Bebas+Neue&family=Lora&family=Nunito:wght@400;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D1828;--bg2:#122136;--card:#172A44;--line:#253B58;--ink:#F3EEE7;--muted:#93A5BB;--accent:#F27B35;--on-accent:#1A0F06;
+  --display:'Fraunces',Georgia,serif;--body:'Inter',system-ui,sans-serif;--radius:14px}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.tabs{position:sticky;top:0;z-index:9;display:flex;gap:4px;align-items:center;padding:10px 20px;background:#070E18;border-bottom:1px solid var(--line);font-size:13px}
+.tabs b{margin-right:16px;font-weight:500;opacity:.6}
+.tabs button{padding:7px 14px;border-radius:99px;opacity:.7}
+.tabs button.on{background:var(--accent);color:var(--on-accent);opacity:1;font-weight:600}
+.screen{display:none}.screen.on{display:block}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.ph{background:linear-gradient(135deg,var(--a,#E9C9A8),var(--b,#C98B6B));border-radius:6px}
+/* ---------- marketing ---------- */
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:22px 24px}
+.logo{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.logo i{color:var(--accent);font-style:normal}
+.nav .links{display:flex;gap:26px;font-size:14px;color:var(--muted);align-items:center}
+.hero{max-width:1120px;margin:0 auto;padding:48px 24px 72px;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,5.4vw,68px);line-height:1.02;letter-spacing:-.025em;margin:14px 0 18px}
+.hero h1 em{color:var(--accent)}
+.hero p{font-size:18px;color:var(--muted);max-width:30em;margin-bottom:28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero small{display:block;margin-top:14px;color:var(--muted);font-size:13px}
+.stack{position:relative;height:440px}
+.stack::before{content:"";position:absolute;inset:10% 5%;background:radial-gradient(closest-side,rgba(242,123,53,.35),transparent);filter:blur(30px)}
+.pol{position:absolute;background:#fff;color:#222;padding:10px 10px 38px;border-radius:4px;box-shadow:0 24px 50px -18px rgba(0,0,0,.7);font-family:'Caveat',cursive;font-size:20px;text-align:center;animation:bob 6s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-2s)}
+.pol .ph{border-radius:2px}.pol span{position:absolute;left:0;right:0;bottom:8px}
+@keyframes bob{to{translate:0 -10px}}
+.how{background:var(--bg2);border-block:1px solid var(--line)}
+.how .in{max-width:1120px;margin:0 auto;padding:64px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.how .n{font-family:var(--display);font-size:40px;color:var(--accent)}
+.how h3{font-family:var(--display);font-weight:600;font-size:22px;margin:6px 0}
+.how p{color:var(--muted);font-size:15px}
+.price{max-width:1120px;margin:0 auto;padding:64px 24px;text-align:center}
+.price h2{font-family:var(--display);font-weight:400;font-size:40px;letter-spacing:-.02em}
+.price>p{color:var(--muted);margin:8px 0 32px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.plan.best{border-color:var(--accent);box-shadow:0 20px 50px -28px var(--accent)}
+.plan h4{font-size:14px;color:var(--muted);font-weight:500}
+.plan .amt{font-family:var(--display);font-size:44px;margin:4px 0}
+.plan .amt small{font-family:var(--body);font-size:14px;color:var(--accent)}
+.plan ul{list-style:none;padding:0;margin:14px 0 20px;font-size:14px;color:var(--muted);display:grid;gap:6px}
+.plan li::before{content:"✓  ";color:var(--accent);font-weight:700}
+/* ---------- app chrome ---------- */
+.app{display:grid;height:calc(100vh - 50px);min-height:660px}
+.app.edit{grid-template-columns:270px 1fr 380px}
+.app.design{grid-template-columns:340px 1fr}
+.side{border-right:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;overflow:auto}
+.side header{padding:18px;border-bottom:1px solid var(--line)}
+.side header small{color:var(--muted);font-size:12px}
+.side h2{font-family:var(--display);font-size:20px;font-weight:600}
+.mom{display:flex;gap:10px;padding:10px 14px;margin:4px 8px;border-radius:10px;align-items:center;font-size:14px}
+.mom.on{background:var(--card);box-shadow:0 0 0 1px var(--line),inset 3px 0 0 var(--accent)}
+.mom .ph{width:38px;height:38px;flex:none}
+.mom small{display:block;color:var(--muted);font-size:12px}
+.add{margin:10px 14px;padding:10px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px;text-align:center}
+.main{padding:28px 36px;overflow:auto}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.saved{font-size:13px;color:var(--muted)}.saved::before{content:"● ";color:#5CC58A}
+label,.ctl h5{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin:18px 0 7px}
+.inp{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.inp.t{font-family:var(--display);font-size:24px;border:0;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid .ph{aspect-ratio:1;position:relative;border-radius:10px}
+.grid .up{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center}
+.prog{position:absolute;inset:auto 8px 8px;height:5px;background:rgba(255,255,255,.4);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:62%;background:#fff}
+.right{border-left:1px solid var(--line);background:var(--bg2);padding:16px;display:flex;flex-direction:column;gap:10px}
+.right small{color:var(--muted);font-size:12px}
+.pv{flex:1;border-radius:14px;overflow:auto;border:1px solid var(--line)}
+/* design controls */
+.ctl{padding:4px 18px 24px}
+.seg{display:flex;padding:3px;background:var(--bg);border-radius:10px;font-size:13px}
+.seg button{flex:1;padding:7px;border-radius:8px;color:var(--muted)}.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.chips button{padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12.5px}
+.chips button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.color{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.color input[type=color]{width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;flex:none}
+.color input[type=color]::-webkit-color-swatch-wrapper{padding:3px}.color input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+.color span{flex:1;font-size:13px}.color code{font:12px 'IBM Plex Mono',monospace;color:var(--muted)}
+.color a{font-size:12px;color:var(--accent);cursor:pointer}
+.sw{display:flex;gap:7px;margin:2px 0 10px}.sw button{width:24px;height:24px;border-radius:99px;box-shadow:0 0 0 1px var(--line)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stage{background:#070E18;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.stage .top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.stage .frame{flex:1;max-width:760px;width:100%;margin:0 auto;border-radius:16px;overflow:auto;border:1px solid var(--line)}
+/* ================= TEMPLATES ================= */
+.tl{--t-accent:#F27B35;--t-display:'Fraunces',serif;--t-body:'Inter',sans-serif;--t-bg:#FAF6EF;--t-ink:#211C17;--t-r:6px;--t-h:1;--t-gap:1;
+  position:relative;overflow:hidden;min-height:100%;background:var(--t-bg);color:var(--t-ink);font-family:var(--t-body);padding:calc(30px*var(--t-gap)) 22px;font-size:13px;transition:background .4s,color .4s}
+.tl[data-mode=dark]{--t-bg:#151B26;--t-ink:#F3EEE7}
+.tl h1{font-family:var(--t-display);font-weight:400;font-size:calc(32px*var(--t-h));line-height:1.05;text-align:center;animation:up .7s both}
+.tl .yrs{text-align:center;color:var(--t-accent);letter-spacing:.2em;font-size:11px;margin:6px 0 calc(24px*var(--t-gap));animation:up .7s .15s both}
+.tl .m{margin-bottom:calc(24px*var(--t-gap));animation:up .7s both;animation-delay:calc(.3s + var(--i)*.22s)}
+.tl .m h3{font-family:var(--t-display);font-size:calc(19px*var(--t-h));font-weight:400;line-height:1.15}
+.tl .m time{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--t-accent)}
+.tl .m p{opacity:.72;margin:4px 0 9px}
+.tl .pics{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tl .pics .ph{aspect-ratio:4/3;border-radius:var(--t-r);filter:var(--t-filter,none);transition:transform .3s,filter .3s}
+.tl .pics .ph:hover{transform:scale(1.04)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+/* 1 storybook: a spine that draws itself */
+.tl.storybook .m{padding-left:16px}
+.tl.storybook .m::after{content:"";position:absolute;left:0;top:6px;bottom:calc(-24px*var(--t-gap));width:1.5px;background:var(--t-accent);transform-origin:top;animation:grow .9s both;animation-delay:inherit}
+.tl.storybook .m::before{content:"";position:absolute;left:-4px;top:4px;width:9.5px;height:9.5px;border-radius:9px;background:var(--t-accent);z-index:1;animation:pop .5s both;animation-delay:inherit}
+.tl.storybook .m{position:relative}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.5)}}
+/* 2 scrapbook: polaroids drop onto the page */
+.tl.scrapbook{--t-display:'Caveat',cursive;--t-bg:#EFE6D6;--t-h:1.3;background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px);background-size:14px 14px}
+.tl.scrapbook[data-mode=dark]{--t-bg:#1E2530;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px)}
+.tl.scrapbook .pics{gap:12px;padding:4px}
+.tl.scrapbook .pics .ph{--rot:-3deg;border:6px solid #fff;border-bottom-width:22px;box-shadow:0 10px 18px -10px rgba(0,0,0,.6);transform:rotate(var(--rot));animation:drop .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.5s + var(--i)*.22s)}
+.tl.scrapbook .pics .ph:nth-child(even){--rot:2.5deg;animation-delay:calc(.62s + var(--i)*.22s)}
+.tl.scrapbook .pics .ph:hover{transform:rotate(0) scale(1.08);z-index:2}
+.tl.scrapbook h1::after{content:"";display:block;width:90px;height:16px;margin:4px auto 0;background:var(--t-accent);opacity:.55;transform:rotate(-2deg)}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(-14deg) scale(1.15)}}
+/* 3 gallery: slow zoom, photo-first */
+.tl.gallery{--t-display:'Playfair Display',serif;--t-bg:#F4F1EC;padding-inline:0}
+.tl.gallery[data-mode=dark]{--t-bg:#0E0E10}
+.tl.gallery header,.tl.gallery .m>:not(.pics){padding-inline:22px}
+.tl.gallery h1{text-align:left;font-size:calc(38px*var(--t-h));animation:wide 1.2s both}
+.tl.gallery .yrs{text-align:left}
+.tl.gallery .pics{grid-template-columns:1fr;overflow:hidden;margin-bottom:10px}
+.tl.gallery .pics .ph{aspect-ratio:16/9;border-radius:0;animation:ken 9s ease-in-out infinite alternate}
+.tl.gallery .pics .ph+.ph{display:none}
+.tl.gallery .m{display:flex;flex-direction:column}.tl.gallery .pics{order:-1}
+@keyframes wide{from{opacity:0;letter-spacing:.3em}}
+@keyframes ken{to{transform:scale(1.18) translate(2%,-2%)}}
+/* 4 filmstrip: a vertical reel of frames */
+.tl.filmstrip{--t-display:'Space Grotesk',sans-serif;--t-bg:#ECE9E4}
+.tl.filmstrip[data-mode=dark]{--t-bg:#101319;--hole:#4A5568}
+.tl.filmstrip h1{text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.tl.filmstrip .ms{max-width:460px;margin:0 auto;padding:18px 34px;background-color:#0A0A0A;color:#fff;
+  background-image:linear-gradient(180deg,var(--hole,var(--t-bg)) 0 10px,transparent 10px),linear-gradient(180deg,var(--hole,var(--t-bg)) 0 10px,transparent 10px);background-size:9px 22px;background-repeat:repeat-y;background-position:12px 0,calc(100% - 12px) 0;animation:flick 4s steps(1) infinite}
+.tl.filmstrip .m{display:flex;flex-direction:column;margin:0;padding:calc(12px*var(--t-gap)) 0;border-bottom:3px solid #000;animation:reel .8s both;animation-delay:calc(.3s + var(--i)*.2s)}
+.tl.filmstrip .m:last-child{border:0}
+.tl.filmstrip .pics{order:-1;margin-bottom:9px}
+.tl.filmstrip .m p{margin-bottom:0}
+@keyframes reel{from{opacity:0;transform:translateY(70px)}}
+@keyframes flick{0%,100%{filter:none}48%{filter:brightness(1.12)}50%{filter:brightness(.94)}}
+/* 5 party: loud, bouncy, confetti */
+.tl.party{--t-display:'Fredoka',sans-serif;--t-bg:#FFF4DF;--t-r:16px}
+.tl.party[data-mode=dark]{--t-bg:#1B1440}
+.tl.party h1{font-weight:600;font-size:calc(40px*var(--t-h));color:var(--t-accent);animation:wob 2.4s ease-in-out infinite alternate;transform-origin:50% 100%}
+.tl.party .m{background:var(--t-accent);color:#1b1206;border-radius:22px;padding:14px;rotate:-1.2deg;animation:bounce .7s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.3s + var(--i)*.2s)}
+.tl.party .m:nth-child(3n+2){background:#34D1BF;rotate:1.4deg}.tl.party .m:nth-child(3n){background:#FFC53D;rotate:-.6deg}
+.tl.party .m time{color:inherit;font-weight:700;opacity:.7}.tl.party .m h3{font-weight:600}
+.tl.party .m:hover{rotate:0deg;scale:1.02}.tl.party .m{transition:rotate .25s,scale .25s}
+@keyframes bounce{from{opacity:0;transform:scale(.5) translateY(30px)}}
+@keyframes wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+/* animation levels */
+.tl[data-anim=off] *,.tl[data-anim=off]::before,.tl[data-anim=off]::after{animation:none!important}
+.tl[data-anim=subtle] h1,.tl[data-anim=subtle].gallery .ph,.tl[data-anim=subtle] .ms{animation-iteration-count:1!important}
+@media(prefers-reduced-motion:reduce){.tl *,.tl::before,.tl::after,.pol{animation:none!important}}
+/* template gallery */
+.gal{max-width:1400px;margin:0 auto;padding:40px 24px}
+.gal .hd{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.gal h2{font-family:var(--display);font-weight:400;font-size:36px;letter-spacing:-.02em}
+.gal .hd p{color:var(--muted)}
+.gal .hd .seg{width:180px}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.five figure{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.five .win{height:520px;overflow:auto}
+.five figcaption{padding:12px 14px;border-top:1px solid var(--line)}
+.five figcaption b{font-family:var(--display);font-size:17px;font-weight:600}
+.five figcaption span{display:block;color:var(--muted);font-size:12.5px}
+@media(max-width:1100px){.five{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.hero,.how .in,.plans{grid-template-columns:1fr}.stack{height:340px}.app.edit,.app.design{grid-template-columns:1fr;height:auto}.nav .links a{display:none}}
+</style>
+</head>
+<body>
+<div class="tabs"><b>Design direction</b>
+  <button class="on" data-s="mk">Marketing site</button><button data-s="ed">Editor</button><button data-s="ds">Customise</button><button data-s="tp">Templates</button>
+</div>
+
+<!-- ============ MARKETING ============ -->
+<section class="screen on" id="mk">
+  <div class="nav"><div class="logo">timeline<i>that</i></div>
+    <div class="links"><a>Examples</a><a>Templates</a><a>Pricing</a><a>Sign in</a><button class="btn sm">Start a timeline</button></div></div>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">A page for the people you love</div>
+      <h1>Their whole story, on <em>one beautiful page.</em></h1>
+      <p>Gather the photos and the moments that go with them into a timeline you can share with a link. For a grandpa turning 80, a baby's first year, a best friend, a dog.</p>
+      <div class="cta"><button class="btn">Start a timeline, free</button><button class="btn ghost">See an example</button></div>
+      <small>Build it for free. Pay once when you're ready to share it.</small>
+    </div>
+    <div class="stack">
+      <div class="pol" style="--i:0;left:4%;top:8%;rotate:-6deg"><div class="ph" style="width:190px;height:210px;--a:#D9B38C;--b:#8C5A3C"></div><span>1962, the farm</span></div>
+      <div class="pol" style="--i:1;right:2%;top:0;rotate:5deg"><div class="ph" style="width:200px;height:170px;--a:#B9C7B0;--b:#5E7A64"></div><span>Wedding day</span></div>
+      <div class="pol" style="--i:2;left:38%;bottom:0;rotate:2deg"><div class="ph" style="width:230px;height:190px;--a:#F6C29C;--b:#F27B35"></div><span>80th birthday</span></div>
+    </div>
+  </div>
+  <div class="how"><div class="in">
+    <div><div class="n">1</div><h3>Add the moments</h3><p>A date, a few words, a handful of photos. Drop in phone pictures straight from your camera roll.</p></div>
+    <div><div class="n">2</div><h3>Make it theirs</h3><p>Pick a template, then choose any colours, fonts and photo style while you watch the page change.</p></div>
+    <div><div class="n">3</div><h3>Share one link</h3><p>Send it to the family group chat or put it on screen at the party. No app, no account to view.</p></div>
+  </div></div>
+  <div class="price"><h2>Pay once per timeline</h2><p>No subscription. Building and previewing is free.</p>
+    <div class="plans">
+      <div class="plan"><h4>One timeline</h4><div class="amt">$10</div><ul><li>Unlimited moments and photos</li><li>Every template</li><li>Yours to keep online</li></ul><button class="btn ghost sm">Choose</button></div>
+      <div class="plan best"><h4>Three timelines</h4><div class="amt">$25 <small>save $5</small></div><ul><li>Everything in One</li><li>One for each grandparent</li></ul><button class="btn sm">Choose</button></div>
+      <div class="plan"><h4>Five timelines</h4><div class="amt">$35 <small>save $15</small></div><ul><li>Everything in One</li><li>The whole family</li></ul><button class="btn ghost sm">Choose</button></div>
+    </div></div>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section class="screen" id="ed"><div class="app edit">
+  <aside class="side">
+    <header><small>← All timelines</small><h2>Grandpa Joe</h2><small>6 moments · 23 photos · Draft</small></header>
+    <div class="mom"><div class="ph" style="--a:#D9B38C;--b:#8C5A3C"></div><div>Born in Dayton<small>March 1946</small></div></div>
+    <div class="mom on"><div class="ph" style="--a:#B9C7B0;--b:#5E7A64"></div><div>Married Ruth<small>June 14, 1969</small></div></div>
+    <div class="mom"><div class="ph" style="--a:#C8D3E0;--b:#5C7391"></div><div>Opened the shop<small>1974</small></div></div>
+    <div class="mom"><div class="ph" style="--a:#F6C29C;--b:#F27B35"></div><div>80th birthday<small>March 2026</small></div></div>
+    <div class="add">+ Add a moment</div>
+  </aside>
+  <div class="main">
+    <div class="bar"><span class="saved">Saved just now</span><div style="display:flex;gap:8px"><button class="btn ghost sm">Customise look</button><button class="btn sm">Publish</button></div></div>
+    <input class="inp t" value="Married Ruth">
+    <div class="row"><div><label>When</label><input class="inp" value="June 14, 1969"></div><div><label>How exact</label><input class="inp" value="Exact day  ·  Month  ·  Year only"></div></div>
+    <label>The story</label>
+    <textarea class="inp" rows="4">They met at a church picnic two summers earlier. He says he knew by the end of the potato salad.</textarea>
+    <label>Photos · drag to reorder</label>
+    <div class="grid">
+      <div class="ph" style="--a:#B9C7B0;--b:#5E7A64"></div><div class="ph" style="--a:#E3D2B4;--b:#A9865A"></div>
+      <div class="ph" style="--a:#D5C3D6;--b:#84608A;opacity:.75"><div class="prog"><i></i></div></div>
+      <div class="up">+ Add photos<br>or drop them here</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Photos are resized on your device before upload, and each one shows progress or a retry if it fails.</p>
+  </div>
+  <aside class="right"><small>Live preview</small><div class="pv"><div class="tl storybook" id="mini"></div></div></aside>
+</div></section>
+
+<!-- ============ CUSTOMISE ============ -->
+<section class="screen" id="ds"><div class="app design">
+  <aside class="side">
+    <header><small>← Back to moments</small><h2>Customise the look</h2></header>
+    <div class="ctl">
+      <h5>Template</h5>
+      <div class="chips" id="tpl"><button class="on" data-v="storybook">Storybook</button><button data-v="scrapbook">Scrapbook</button><button data-v="gallery">Gallery</button><button data-v="filmstrip">Filmstrip</button><button data-v="party">Party</button></div>
+      <h5>Theme</h5>
+      <div class="seg" id="mode"><button class="on" data-v="light">Light</button><button data-v="dark">Dark</button></div>
+      <h5>Order</h5>
+      <div class="seg" id="ord"><button class="on" data-v="asc">Oldest first</button><button data-v="desc">Newest first</button></div>
+      <h5>Colours · pick anything</h5>
+      <div class="color"><input type="color" id="cAcc" value="#F27B35"><span>Accent<br><code id="cAccH">#F27B35</code></span></div>
+      <div class="sw" id="pre"><button style="background:#F27B35"></button><button style="background:#3F8F6B"></button><button style="background:#3B6FD9"></button><button style="background:#B4489A"></button><button style="background:#E0B02F"></button><button style="background:#E5484D"></button><button style="background:#111111"></button></div>
+      <div class="color"><input type="color" id="cBg" value="#FAF6EF"><span>Background<br><code id="cBgH">template default</code></span><a data-reset="cBg">reset</a></div>
+      <div class="color"><input type="color" id="cInk" value="#211C17"><span>Text<br><code id="cInkH">template default</code></span><a data-reset="cInk">reset</a></div>
+      <h5>Heading font</h5>
+      <select class="inp" id="fH"><option value="">Template default</option><option>Fraunces</option><option>Playfair Display</option><option>DM Serif Display</option><option>Lora</option><option>Space Grotesk</option><option>Bebas Neue</option><option>Fredoka</option><option>Caveat</option><option>IBM Plex Mono</option></select>
+      <h5>Body font</h5>
+      <select class="inp" id="fB"><option>Inter</option><option>Nunito</option><option>Lora</option><option>Space Grotesk</option><option>IBM Plex Mono</option></select>
+      <h5>Heading size</h5><input type="range" id="sH" min=".8" max="1.5" step=".05" value="1">
+      <h5>Spacing</h5><input type="range" id="sG" min=".6" max="1.8" step=".1" value="1">
+      <h5>Photo corners</h5><input type="range" id="sR" min="0" max="28" step="1" value="6">
+      <h5>Photo treatment</h5>
+      <div class="seg" id="fx"><button class="on" data-v="none">Colour</button><button data-v="grayscale(1)">B&amp;W</button><button data-v="sepia(.75)">Sepia</button></div>
+      <h5>Animation</h5>
+      <div class="seg" id="an"><button data-v="off">Off</button><button data-v="subtle">Subtle</button><button class="on" data-v="playful">Playful</button></div>
+    </div>
+  </aside>
+  <div class="stage">
+    <div class="top"><span>Live preview · changes save automatically</span><button class="btn ghost sm" id="replay">↻ Replay animation</button></div>
+    <div class="frame"><div class="tl storybook" id="live" data-mode="light" data-anim="playful"></div></div>
+  </div>
+</div></section>
+
+<!-- ============ TEMPLATES ============ -->
+<section class="screen" id="tp"><div class="gal">
+  <div class="hd"><div><h2>Five templates, each in light or dark</h2><p>Same timeline in all five. Every colour and font is changeable in Customise.</p></div>
+    <div style="display:flex;gap:10px;align-items:center"><div class="seg" id="gmode"><button class="on" data-v="light">Light</button><button data-v="dark">Dark</button></div><button class="btn ghost sm" id="greplay">↻ Replay</button></div></div>
+  <div class="five" id="five"></div>
+</div></section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const data=[
+ {d:'March 1946',t:'Born in Dayton',s:'The youngest of five.',c:[['#D9B38C','#8C5A3C'],['#E3D2B4','#A9865A']]},
+ {d:'June 14, 1969',t:'Married Ruth',s:'He knew by the end of the potato salad.',c:[['#B9C7B0','#5E7A64'],['#D5C3D6','#84608A']]},
+ {d:'1974',t:'Opened the shop',s:'Joe\'s Hardware, corner of 5th and Main.',c:[['#C8D3E0','#5C7391'],['#E7D9A8','#B59A3C']]},
+ {d:'March 2026',t:'80th birthday',s:'Four generations around one table.',c:[['#F6C29C','#F27B35'],['#E9B7C0','#B55A70']]}];
+let order='asc';
+const html=()=>`<header><h1>Grandpa Joe</h1><div class="yrs">${order==='asc'?'1946 — TODAY':'TODAY — 1946'}</div></header><div class="ms">${(order==='asc'?data:[...data].reverse()).map((m,i)=>
+ `<div class="m" style="--i:${i}"><time>${m.d}</time><h3>${m.t}</h3><p>${m.s}</p><div class="pics" style="--i:${i}">${m.c.map(c=>`<div class="ph" style="--a:${c[0]};--b:${c[1]}"></div>`).join('')}</div></div>`).join('')}</div>`;
+const info={storybook:['Storybook','A spine that draws itself as moments fade in.'],scrapbook:['Scrapbook','Handwritten titles; snapshots drop onto the page.'],gallery:['Gallery','Photo-first with a slow cinematic zoom.'],filmstrip:['Filmstrip','Frames on a film reel that rolls down the page.'],party:['Party','Loud colour and bouncy cards.']};
+const live=$('#live'), play=el=>el.innerHTML=html();
+play(live); play($('#mini'));
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+  if(b.dataset.s==='ds')play(live); if(b.dataset.s==='tp')gallery()});
+function pick(id,fn){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)})}
+const set=(k,v)=>v===''||v==null?live.style.removeProperty(k):live.style.setProperty(k,v);
+const clearCol=()=>{['cBg','cInk'].forEach(id=>{set(id==='cBg'?'--t-bg':'--t-ink','');$('#'+id+'H').textContent='template default'})};
+pick('tpl',v=>{live.className='tl '+v;clearCol();play(live)});
+pick('mode',v=>{live.dataset.mode=v;clearCol()});
+pick('ord',v=>{order=v;play(live);play($('#mini'))});
+pick('fx',v=>set('--t-filter',v));
+pick('an',v=>{live.dataset.anim=v;play(live)});
+const accent=v=>{set('--t-accent',v);$('#cAcc').value=v;$('#cAccH').textContent=v.toUpperCase()};
+$('#cAcc').oninput=e=>accent(e.target.value);
+$$('#pre button').forEach(b=>b.onclick=()=>{const c=getComputedStyle(b).backgroundColor.match(/\d+/g).map(n=>(+n).toString(16).padStart(2,'0')).join('');accent('#'+c)});
+$('#cBg').oninput=e=>{set('--t-bg',e.target.value);$('#cBgH').textContent=e.target.value.toUpperCase()};
+$('#cInk').oninput=e=>{set('--t-ink',e.target.value);$('#cInkH').textContent=e.target.value.toUpperCase()};
+$$('[data-reset]').forEach(a=>a.onclick=()=>{const id=a.dataset.reset;set(id==='cBg'?'--t-bg':'--t-ink','');$('#'+id+'H').textContent='template default'});
+$('#fH').onchange=e=>set('--t-display',e.target.value&&`'${e.target.value}',serif`);
+$('#fB').onchange=e=>set('--t-body',`'${e.target.value}',sans-serif`);
+$('#sH').oninput=e=>set('--t-h',e.target.value);
+$('#sG').oninput=e=>set('--t-gap',e.target.value);
+$('#sR').oninput=e=>set('--t-r',e.target.value+'px');
+$('#replay').onclick=()=>play(live);
+let gm='light';
+function gallery(){$('#five').innerHTML=Object.keys(info).map(k=>`<figure><div class="win"><div class="tl ${k}" data-mode="${gm}">${html()}</div></div><figcaption><b>${info[k][0]}</b><span>${info[k][1]}</span></figcaption></figure>`).join('')}
+pick('gmode',v=>{gm=v;gallery()}); $('#greplay').onclick=gallery;
+</script>
+</body>
+</html>

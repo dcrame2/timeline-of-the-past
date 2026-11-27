@@ -191,8 +191,6 @@ function PeopleFeed({
 
     fetchData();
     getUserInfo();
-
-    console.log(response, "Response");
   };
 
   const router = useRouter();
