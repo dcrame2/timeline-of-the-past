@@ -78,6 +78,7 @@ export function designStyle(d: Design): CSSProperties {
 export type Photo = {
   id: string; timeline_id: string; moment_id: string; storage_path: string;
   width: number | null; height: number | null; caption: string | null; position: number;
+  focal_x?: number | null; focal_y?: number | null;
 };
 export type Moment = {
   id: string; timeline_id: string; happened_on: string | null;

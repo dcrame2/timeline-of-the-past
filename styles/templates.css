@@ -22,11 +22,11 @@
 .tl .m h3{font-family:var(--t-display);font-size:calc(19px*var(--t-h)*var(--t-hx,1));font-weight:400;line-height:1.15}
 .tl .m time{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--t-accent)}
 .tl .m p{opacity:.72;margin:4px 0 9px;white-space:pre-line}
-.tl .pics{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tl .pics[data-n="1"]{grid-template-columns:1fr}
-.tl .pics .ph{aspect-ratio:4/3;border-radius:var(--t-r);overflow:hidden;background:rgba(127,127,127,.15);transition:transform .3s}
-.tl .pics[data-n="1"] .ph{aspect-ratio:3/2}
-.tl .pics .ph img{display:block;width:100%;height:100%;object-fit:cover;filter:var(--t-filter)}
+/* Photos keep their own shape: each row's tiles share one height, widths follow each photo's proportions. */
+.tl .pics{display:flex;flex-direction:column;gap:6px}
+.tl .pics .prow{display:flex;gap:6px;justify-content:center}
+.tl .pics .ph{flex-basis:0;min-width:0;border-radius:var(--t-r);overflow:hidden;background:rgba(127,127,127,.15);transition:transform .3s}
+.tl .pics .ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--fx,50%) var(--fy,50%);filter:var(--t-filter)}
 .tl .pics .ph:hover{transform:scale(1.03)}
 @keyframes t-up{from{opacity:0;transform:translateY(16px)}}
 @keyframes t-reveal{from{opacity:0;translate:0 6px}}
@@ -45,9 +45,11 @@
 .tl.scrapbook{--t-display:'Caveat',cursive;--t-bg:#EFE6D6;--t-hx:1.3;background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px);background-size:14px 14px}
 .tl.scrapbook[data-mode=dark]{--t-bg:#1E2530;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px)}
 .tl.scrapbook .pics{gap:12px;padding:4px}
+.tl.scrapbook .pics .prow{gap:12px}
 .tl.scrapbook .pics .ph{--rot:-3deg;border:6px solid #fff;border-bottom-width:22px;background:#fff;box-shadow:0 10px 18px -10px rgba(0,0,0,.6);transform:rotate(var(--rot))}
 .tl.scrapbook .pics .ph:nth-child(even){--rot:2.5deg}
-.tl.scrapbook .pics[data-n="1"] .ph{--rot:-1.5deg}
+.tl.scrapbook .pics .prow:nth-child(even) .ph{--rot:2deg}
+.tl.scrapbook .pics .prow:nth-child(even) .ph:nth-child(even){--rot:-2.5deg}
 .tl.reveal.scrapbook .m.in .ph{animation:t-drop .5s cubic-bezier(.2,1.3,.4,1) .05s both}
 .tl.reveal.scrapbook .m.in .ph:nth-child(even){animation-delay:.12s}
 .tl.scrapbook .pics .ph:hover{transform:rotate(0) scale(1.06);z-index:2}
@@ -62,10 +64,10 @@
 .tl.gallery .yrs,.tl.gallery .intro{text-align:left;margin-inline:0}
 .tl.gallery .cover{margin-inline:22px 0}
 .tl.gallery .m{display:flex;flex-direction:column}
-.tl.gallery .pics{order:-1;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:10px}
-.tl.gallery .pics .ph{border-radius:0;aspect-ratio:1}
-.tl.gallery .pics .ph:first-child{grid-column:1/-1;aspect-ratio:16/9}
-.tl.gallery .pics .ph:first-child img{animation:t-ken 9s ease-in-out infinite alternate}
+.tl.gallery .pics{order:-1;gap:3px;margin-bottom:10px}
+.tl.gallery .pics .prow{gap:3px}
+.tl.gallery .pics .ph{border-radius:0}
+.tl.gallery .pics .prow:first-child .ph:first-child img{animation:t-ken 9s ease-in-out infinite alternate}
 .tl.gallery .pics .ph:hover{transform:none}
 @keyframes t-wide{from{opacity:0;letter-spacing:.3em}}
 @keyframes t-ken{to{transform:scale(1.18) translate(2%,-2%)}}
@@ -101,7 +103,7 @@
 
 /* animation levels */
 .tl[data-anim=off] *,.tl[data-anim=off] *::before,.tl[data-anim=off] *::after{animation:none!important}
-.tl[data-anim=subtle].party h1,.tl[data-anim=subtle].gallery .pics .ph:first-child img,.tl[data-anim=subtle].filmstrip .ms{animation:none}
+.tl[data-anim=subtle].party h1,.tl[data-anim=subtle].gallery .pics .prow:first-child .ph:first-child img,.tl[data-anim=subtle].filmstrip .ms{animation:none}
 @media(prefers-reduced-motion:reduce){.tl *,.tl *::before,.tl *::after{animation:none!important}.tl.reveal .m:not(.in){opacity:1}}
 
 /* "Shared by" line on memories added by family and friends */

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { photoRows, tileStyle } from "@/lib/photoLayout";
 import { photoUrl } from "@/lib/supabase";
 import {
   designStyle, formatMomentDate, normalizeDesign, sortMoments,
@@ -73,10 +74,14 @@ export default function TimelineView({ timeline, moments, photos, full, coverSrc
                 {m.story && <p>{m.story}</p>}
                 {m.contributor && <span className="by">Shared by {m.contributor}</span>}
                 {pics.length > 0 && (
-                  <div className="pics" data-n={Math.min(pics.length, 3)}>
-                    {pics.map((p) => (
-                      <div className="ph" key={p.id}>
-                        <img src={p.src ?? photoUrl(p.storage_path)} alt={p.caption ?? m.title} loading="lazy" />
+                  <div className="pics">
+                    {photoRows(pics).map((row, r) => (
+                      <div className="prow" key={r}>
+                        {row.map((p) => (
+                          <div className="ph" key={p.id} style={tileStyle(p, row.length === 1)}>
+                            <img src={p.src ?? photoUrl(p.storage_path)} alt={p.caption ?? m.title} loading="lazy" />
+                          </div>
+                        ))}
                       </div>
                     ))}
                   </div>

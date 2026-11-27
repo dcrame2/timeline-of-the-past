@@ -385,3 +385,18 @@ button.link{color:var(--accent);font-weight:600;text-decoration:underline;paddin
 .buycard .perks{margin:4px 0 6px;font-size:13.5px;gap:4px}
 .buycard .btn{justify-content:center}
 .buycard .link{align-self:center;margin-top:2px;font-size:13px}
+
+/* ---------- photo focus point ---------- */
+.cell .fbtn{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:26px;text-align:center;opacity:0;transition:opacity .15s}
+.cell:hover .fbtn,.cell .fbtn:focus{opacity:1}
+@media(hover:none){.cell .fbtn{opacity:1;width:28px;height:28px;line-height:28px}}
+.sheet.focus{max-width:620px}
+.fp-img{position:relative;margin-top:14px;border-radius:12px;overflow:hidden;background:#000;cursor:crosshair;display:flex;justify-content:center}
+.fp-img img{display:block;max-width:100%;max-height:48vh;user-select:none}
+.fp-dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:99px;border:3px solid #fff;box-shadow:0 0 0 2px var(--accent),0 2px 10px rgba(0,0,0,.6);pointer-events:none;transition:left .15s,top .15s}
+.fp-img{width:fit-content;max-width:100%;margin-inline:auto}
+.fp-previews{display:grid;grid-template-columns:1.1fr 1.6fr .9fr;gap:10px;margin-top:14px;align-items:end}
+.fp-previews figure{margin:0}
+.fp-previews div{border-radius:8px;overflow:hidden;background:var(--bg)}
+.fp-previews img{width:100%;height:100%;object-fit:cover;display:block}
+.fp-previews figcaption{font-size:11px;color:var(--muted);margin-top:4px;text-align:center}

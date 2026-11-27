@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppBar } from "@/components/Chrome";
 import TimelineView from "@/components/TimelineView";
 import UpgradeDialog from "@/components/UpgradeDialog";
+import FocusPicker from "@/components/FocusPicker";
+import { focusOf } from "@/lib/photoLayout";
 import { loadTimeline } from "@/lib/data";
 import { addPhoto, removeStored, uploadCover } from "@/lib/photos";
 import { photoUrl, supabase } from "@/lib/supabase";
@@ -49,6 +51,7 @@ export default function Editor() {
   const [reviewing, setReviewing] = useState("");
   const [pwDraft, setPwDraft] = useState("");
   const [pwMsg, setPwMsg] = useState("");
+  const [focusing, setFocusing] = useState<Photo | null>(null);
 
   const timers = useRef(new Map<string, { t: ReturnType<typeof setTimeout>; fn: () => PromiseLike<Result> }>());
   const inflight = useRef(0);
@@ -218,6 +221,11 @@ export default function Editor() {
     const worker = async () => { while (next < items.length) await doUpload(items[next++]); };
     Promise.all([worker(), worker(), worker()]);
   };
+  const saveFocus = (p: Photo, x: number | null, y: number | null) => {
+    setFocusing(null);
+    setPhotos((ps) => ps.map((q) => (q.id === p.id ? { ...q, focal_x: x, focal_y: y } : q)));
+    run(() => supabase.from("photos").update({ focal_x: x, focal_y: y }).eq("id", p.id));
+  };
   const removePhoto = async (p: Photo) => {
     const error = await run(() => supabase.from("photos").delete().eq("id", p.id));
     if (error) return;
@@ -350,6 +358,10 @@ export default function Editor() {
           )}
         </div>
       </AppBar>
+      {focusing && (
+        <FocusPicker photo={focusing} src={photoUrl(focusing.storage_path)} onClose={() => setFocusing(null)}
+          onSave={(x, y) => saveFocus(focusing, x, y)} />
+      )}
       {upgrade && (
         <UpgradeDialog timelineId={id} credits={credits} accessToken={session.access_token} reason={upgrade.reason}
           onClose={() => setUpgrade(null)}
@@ -418,8 +430,9 @@ export default function Editor() {
                   {currentPhotos.map((p) => (
                     <div className="cell" key={p.id} draggable onDragStart={() => { dragId.current = p.id; }}
                       onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); dropPhotoOn(p.id); }}>
-                      <img src={photoUrl(p.storage_path)} alt="" draggable={false} />
+                      <img src={photoUrl(p.storage_path)} alt="" draggable={false} style={{ objectPosition: `${focusOf(p).x}% ${focusOf(p).y}%` }} />
                       <button className="x" aria-label="Remove photo" onClick={() => removePhoto(p)}>×</button>
+                      <button className="fbtn" aria-label="Choose what stays in view" title="Choose what stays in view" onClick={() => setFocusing(p)}>⌖</button>
                       <div className="mv">
                         <button aria-label="Move photo earlier" disabled={p.id === currentPhotos[0]?.id} onClick={() => movePhoto(p.id, -1)}>‹</button>
                         <button aria-label="Move photo later" disabled={p.id === currentPhotos[currentPhotos.length - 1]?.id} onClick={() => movePhoto(p.id, 1)}>›</button>
@@ -452,7 +465,7 @@ export default function Editor() {
                 <input ref={fileInput} type="file" accept="image/*" multiple hidden
                   onChange={(e) => { if (e.target.files) addFiles(current.id, e.target.files); e.target.value = ""; }} />
                 <p className="hint">
-                  Photos are resized on your device before upload. Up to {MAX_PHOTOS} per moment.
+                  Photos show at their own shape. If one gets trimmed in the wrong place, tap ⌖ on it to choose what stays in view. Up to {MAX_PHOTOS} per moment.
                   {!keepsake && <> This timeline uses {photos.length} of {FREE_PHOTO_LIMIT} free photos. <button className="link" onClick={() => setUpgrade({})}>Remove the limit</button></>}
                 </p>
                 <button className="btn danger sm" style={{ marginTop: 28 }} onClick={() => deleteMoment(current)}>Delete this moment</button>
