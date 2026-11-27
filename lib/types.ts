@@ -108,7 +108,7 @@ export function sortMoments<T extends Pick<Moment, "happened_on" | "position">>(
   return order === "desc" ? sorted.reverse() : sorted;
 }
 
-export const RESERVED_SLUGS = ["login", "dashboard", "billing", "preview", "api", "t", "404", "admin", "pricing", "templates"];
+export const RESERVED_SLUGS = ["login", "dashboard", "billing", "preview", "api", "t", "404", "admin", "pricing", "templates", "example"];
 export function slugify(s: string): string {
   return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
 }

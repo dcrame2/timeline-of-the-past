@@ -11,9 +11,11 @@ type Props = {
   photos: (Photo & { src?: string })[];
   /** Full-page rendering (the public page) rather than an editor preview. */
   full?: boolean;
+  /** Cover image URL when it isn't in storage (the example timeline). */
+  coverSrc?: string;
 };
 
-export default function TimelineView({ timeline, moments, photos, full }: Props) {
+export default function TimelineView({ timeline, moments, photos, full, coverSrc }: Props) {
   const design = normalizeDesign(timeline.design);
   const ordered = sortMoments(moments, design.order);
   const root = useRef<HTMLDivElement>(null);
@@ -55,7 +57,7 @@ export default function TimelineView({ timeline, moments, photos, full }: Props)
     >
       <div className="col">
         <header>
-          {timeline.cover_path && <img className="cover" src={photoUrl(timeline.cover_path)} alt="" />}
+          {(coverSrc || timeline.cover_path) && <img className="cover" src={coverSrc ?? photoUrl(timeline.cover_path!)} alt="" />}
           <h1>{timeline.title}</h1>
           {timeline.subtitle && <div className="yrs">{timeline.subtitle}</div>}
           {timeline.intro && <p className="intro">{timeline.intro}</p>}

@@ -29,6 +29,7 @@ export default function PublicTimeline({ timeline, moments, photos }: Props) {
     <>
       <Head>
         <title>{timeline.title}</title>
+        <meta name="robots" content="noindex" />
         <meta name="description" content={description} />
         <meta property="og:title" content={timeline.title} />
         <meta property="og:description" content={description} />

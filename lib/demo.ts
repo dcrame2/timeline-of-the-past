@@ -1,17 +1,14 @@
+import { STOCK, stock } from "./stock";
 import type { Moment, Photo, Timeline } from "./types";
 
-// Sample timeline used on the marketing page and as the editor's empty-state example.
-const grad = (a: string, b: string) =>
-  "data:image/svg+xml," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="4" height="3" fill="url(#g)"/></svg>`
-  );
-
-const rows: [string, "day" | "month" | "year", string, string, [string, string][]][] = [
-  ["1946-03-01", "month", "Born in Dayton", "The youngest of five.", [["#D9B38C", "#8C5A3C"], ["#E3D2B4", "#A9865A"]]],
-  ["1969-06-14", "day", "Married Ruth", "He knew by the end of the potato salad.", [["#B9C7B0", "#5E7A64"], ["#D5C3D6", "#84608A"]]],
-  ["1974-01-01", "year", "Opened the shop", "Joe's Hardware, corner of 5th and Main.", [["#C8D3E0", "#5C7391"], ["#E7D9A8", "#B59A3C"]]],
-  ["2026-03-01", "month", "80th birthday", "Four generations around one table.", [["#F6C29C", "#F27B35"], ["#E9B7C0", "#B55A70"]]],
+// The example timeline shown on the marketing site and at /example.
+const rows: [string, "day" | "month" | "year", string, string, string[]][] = [
+  ["1946-03-01", "month", "Born in Dayton", "The youngest of five, and the loudest from day one.", [STOCK.babyScale, STOCK.motherBaby]],
+  ["1966-01-01", "year", "Twenty and fearless", "Bought a '58 Chevy with money from the paper route. It broke down twice on the first drive.", [STOCK.youngMan]],
+  ["1969-06-14", "day", "Married Ruth", "They met at a church picnic two summers earlier. He says he knew by the end of the potato salad.", [STOCK.weddingCouple, STOCK.weddingDance]],
+  ["1974-01-01", "year", "Opened the shop", "Joe's Hardware, corner of 5th and Main. If you needed one screw, he'd give it to you for free.", [STOCK.hardwareInside, STOCK.hardwareFront]],
+  ["1998-08-01", "month", "Became Grandpa", "First grandson, first of nine. Read him the same book every night for three years.", [STOCK.grandpaReading]],
+  ["2026-03-01", "month", "80th birthday", "Four generations around one table, and he still told the potato salad story.", [STOCK.birthdayCake, STOCK.grandpaTable]],
 ];
 
 export const demoMoments: Moment[] = rows.map((r, i) => ({
@@ -19,12 +16,19 @@ export const demoMoments: Moment[] = rows.map((r, i) => ({
 }));
 
 export const demoPhotos: (Photo & { src: string })[] = rows.flatMap((r, i) =>
-  r[4].map((c, j) => ({
-    id: `demo-${i}-${j}`, timeline_id: "demo", moment_id: `demo-${i}`, storage_path: "", src: grad(c[0], c[1]),
-    width: 4, height: 3, caption: null, position: j,
+  r[4].map((id, j) => ({
+    id: `demo-${i}-${j}`, timeline_id: "demo", moment_id: `demo-${i}`, storage_path: "",
+    src: stock(id, 900), width: null, height: null, caption: null, position: j,
   }))
 );
 
-export const demoTimeline = (template: Timeline["template"], mode: "light" | "dark") => ({
-  title: "Grandpa Joe", subtitle: "1946 — today", intro: null, cover_path: null, template, design: { mode },
+export const demoCover = stock(STOCK.grandpaTable, 240, 240, true);
+
+export const demoTimeline = (template: Timeline["template"], mode: "light" | "dark", anim: "subtle" | "playful" = "playful") => ({
+  title: "Grandpa Joe",
+  subtitle: "1946 — today",
+  intro: "Eighty years of bad jokes, good advice and one very famous potato salad story.",
+  cover_path: null,
+  template,
+  design: { mode, anim },
 });

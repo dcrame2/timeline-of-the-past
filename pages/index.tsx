@@ -1,15 +1,44 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useState } from "react";
-import { Logo } from "@/components/Chrome";
+import { SiteFooter, SiteHeader } from "@/components/Site";
 import TimelineView from "@/components/TimelineView";
 import { demoMoments, demoPhotos, demoTimeline } from "@/lib/demo";
+import { STOCK, stock } from "@/lib/stock";
 import { PACKS, TEMPLATES } from "@/lib/types";
 
 const polaroids = [
-  { cap: "1962, the farm", w: 190, h: 210, a: "#D9B38C", b: "#8C5A3C", style: { left: "4%", top: "8%", rotate: "-6deg" } },
-  { cap: "Wedding day", w: 200, h: 170, a: "#B9C7B0", b: "#5E7A64", style: { right: "2%", top: 0, rotate: "5deg" } },
-  { cap: "80th birthday", w: 230, h: 190, a: "#F6C29C", b: "#F27B35", style: { left: "38%", bottom: 0, rotate: "2deg" } },
+  { id: STOCK.weddingCouple, cap: "Wedding day, 1969", cls: "p1" },
+  { id: STOCK.babyScale, cap: "Day one", cls: "p2" },
+  { id: STOCK.corgi, cap: "Biscuit, age 3", cls: "p3" },
+  { id: STOCK.birthdayCake, cap: "80 candles", cls: "p4" },
+];
+
+const madeFor = [
+  { id: STOCK.grandmaHug, title: "Grandparents", text: "A life story for a 90th birthday, told in their own photos." },
+  { id: STOCK.newborn, title: "New babies", text: "The first year, month by month, ready for the family group chat." },
+  { id: STOCK.dogPark, title: "Pets", text: "Every good dog deserves a timeline. Cats too, probably." },
+  { id: STOCK.coupleBalloons, title: "Couples", text: "Anniversaries, trips and all the ordinary days in between." },
+  { id: STOCK.friends, title: "Best friends", text: "Twenty years of friendship for a birthday nobody will forget." },
+  { id: STOCK.framedPortrait, title: "Remembrance", text: "A gentle place to celebrate a life well lived, to share at the service." },
+];
+
+const features = [
+  ["Phone-friendly", "Every timeline looks right on a phone, a laptop or the TV at the party."],
+  ["Your colours, your fonts", "Pick any colour, pair headings with body text, round the photos or keep them square."],
+  ["Oldest or newest first", "Tell the story from the beginning, or start with today and look back."],
+  ["Photos that just work", "Drop in pictures from your camera roll. We resize them for you before they upload."],
+  ["Private by default", "Only people with the link can see it, and search engines are asked to stay away."],
+  ["Change it anytime", "Add a moment next year. Edits show up on the shared page as soon as you save."],
+];
+
+const faqs = [
+  ["Do people need an account to see it?", "No. Anyone with the link can open it on any device, no app or sign-up needed."],
+  ["Who can see my timeline?", "Only people you send the link to. Timelines aren't listed anywhere, we ask search engines not to index them, and you can unpublish at any time."],
+  ["How many photos can I add?", "As many moments as you like, with up to 12 photos each."],
+  ["What does it cost?", "Building and previewing are free. Publishing a timeline uses one credit: $10 for one, or save with a pack of three or five. Credits never expire."],
+  ["Can I change it after it's published?", "Yes. Edit the moments, photos or design whenever you like and the shared page updates when you save. Unpublishing and republishing is free."],
+  ["Can I make one for someone who has passed away?", "Yes, and many people do. The calmer templates with animation turned down work well for a service or a remembrance page."],
 ];
 
 export default function Home() {
@@ -17,95 +46,128 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Timeline That — their whole story on one beautiful page</title>
-        <meta
-          name="description"
-          content="Gather photos and moments into a timeline you can share with a link. For a grandparent, a baby's first year, a best friend, a pet."
-        />
+        <title>Timeline That: their whole story on one beautiful page</title>
+        <meta name="description" content="Turn photos and memories into a beautiful timeline you can share with a link. For grandparents, new babies, pets, couples and the people worth remembering." />
+        <meta property="og:title" content="Timeline That" />
+        <meta property="og:description" content="Their whole story, on one beautiful page." />
+        <meta property="og:image" content={stock(STOCK.weddingCouple, 1200, 630)} />
       </Head>
-      <div className="nav">
-        <Logo />
-        <div className="links">
-          <a href="#templates">Templates</a>
-          <a href="#pricing">Pricing</a>
-          <Link href="/login">Sign in</Link>
-          <Link href="/login?mode=signup" className="btn sm">Start a timeline</Link>
-        </div>
-      </div>
+      <SiteHeader />
 
-      <div className="hero">
+      <section className="hero">
         <div>
           <div className="eyebrow">A page for the people you love</div>
           <h1>Their whole story, on <em>one beautiful page.</em></h1>
-          <p>
-            Gather the photos and the moments that go with them into a timeline you can share with a link. For a
-            grandpa turning 80, a baby&apos;s first year, a best friend, a dog.
-          </p>
+          <p>Gather the photos and the moments that go with them into a timeline you can share with a link. For a grandpa turning 80, a baby&apos;s first year, a best friend, a dog.</p>
           <div className="cta">
             <Link href="/login?mode=signup" className="btn">Start a timeline, free</Link>
-            <a href="#templates" className="btn ghost">See the templates</a>
+            <Link href="/example" className="btn ghost">See an example</Link>
           </div>
           <small>Build it for free. Pay once when you&apos;re ready to share it.</small>
         </div>
         <div className="stack" aria-hidden>
           {polaroids.map((p, i) => (
-            <div className="pol" key={p.cap} style={{ ...p.style, ["--i" as string]: i }}>
-              <div className="ph" style={{ width: p.w, height: p.h, ["--a" as string]: p.a, ["--b" as string]: p.b }} />
+            <div className={`pol ${p.cls}`} key={p.cap} style={{ ["--i" as string]: i }}>
+              <img src={stock(p.id, 420, 360, true)} alt="" />
               <span>{p.cap}</span>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="how">
+      <section className="strip">
+        <span>Made for</span>
+        <b>90th birthdays</b><i>·</i><b>baby&apos;s first year</b><i>·</i><b>anniversaries</b><i>·</i><b>memorial services</b><i>·</i><b>retirement parties</b><i>·</i><b>the family dog</b>
+      </section>
+
+      <section className="sec" id="made-for">
+        <div className="head"><div className="eyebrow">Made for</div><h2>Anyone with a story worth telling</h2></div>
+        <div className="usecases">
+          {madeFor.map((m) => (
+            <Link href="/login?mode=signup" className="uc" key={m.title}>
+              <img src={stock(m.id, 600, 450, true)} alt="" loading="lazy" />
+              <div><h3>{m.title}</h3><p>{m.text}</p></div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="how" id="how">
         <div className="in">
-          <div><div className="n">1</div><h3>Add the moments</h3><p>A date, a few words, a handful of photos. Drop in phone pictures straight from your camera roll.</p></div>
+          <div><div className="n">1</div><h3>Add the moments</h3><p>A date, a few words, a handful of photos. Drop in pictures straight from your camera roll.</p></div>
           <div><div className="n">2</div><h3>Make it theirs</h3><p>Pick a template, then choose any colours, fonts and photo style while you watch the page change.</p></div>
           <div><div className="n">3</div><h3>Share one link</h3><p>Send it to the family group chat or put it on screen at the party. No app, no account to view.</p></div>
         </div>
-      </div>
+      </section>
 
-      <div className="mk-templates" id="templates">
-        <h2>Five templates, each in light or dark</h2>
-        <p>The same timeline in all five. Every colour and font can be changed.</p>
-        <div className="seg" style={{ width: 200, margin: "0 auto 24px" }}>
-          <button className={mode === "light" ? "on" : ""} onClick={() => setMode("light")}>Light</button>
-          <button className={mode === "dark" ? "on" : ""} onClick={() => setMode("dark")}>Dark</button>
+      <section className="sec" id="templates">
+        <div className="head">
+          <div className="eyebrow">Templates</div>
+          <h2>Five templates, each in light or dark</h2>
+          <p>The same timeline in all five. Click one to see it full size.</p>
+          <div className="seg" style={{ width: 200, margin: "18px auto 0" }}>
+            <button className={mode === "light" ? "on" : ""} onClick={() => setMode("light")}>Light</button>
+            <button className={mode === "dark" ? "on" : ""} onClick={() => setMode("dark")}>Dark</button>
+          </div>
         </div>
         <div className="five">
           {TEMPLATES.map((t) => (
-            <figure key={t.id}>
-              <div className="win">
-                <TimelineView timeline={demoTimeline(t.id, mode)} moments={demoMoments} photos={demoPhotos} />
+            <Link href={`/example?t=${t.id}&mode=${mode}`} className="tpl" key={t.id}>
+              <div className="win" aria-hidden>
+                <TimelineView timeline={{ ...demoTimeline(t.id, mode, "subtle"), intro: null }} moments={demoMoments.slice(0, 3)} photos={demoPhotos} />
               </div>
-              <figcaption><b>{t.name}</b><span>{t.blurb}</span></figcaption>
-            </figure>
+              <div className="cap"><b>{t.name}</b><span>{t.blurb}</span><em>View full size →</em></div>
+            </Link>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="how">
-        <div className="price" id="pricing">
+      <section className="sec features">
+        <div className="head"><div className="eyebrow">Why people like it</div><h2>Simple to make. Lovely to receive.</h2></div>
+        <div className="feat">
+          {features.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}
+        </div>
+      </section>
+
+      <section className="how" id="pricing">
+        <div className="price">
           <h2>Pay once per timeline</h2>
           <p>No subscription. Building and previewing is free.</p>
           <div className="plans">
             {PACKS.map((p, i) => (
               <div className={`plan${i === 1 ? " best" : ""}`} key={p.id}>
+                {i === 1 && <div className="tag">Most popular</div>}
                 <h4>{p.name}</h4>
                 <div className="amt">${p.price} {p.note && <small>{p.note}</small>}</div>
                 <ul>
-                  <li>Unlimited moments and photos</li>
+                  <li>Unlimited moments, 12 photos each</li>
                   <li>Every template, fully customisable</li>
-                  <li>A link you can share with anyone</li>
+                  <li>A private link you can share with anyone</li>
+                  <li>Credits never expire</li>
                 </ul>
                 <Link href="/login?mode=signup" className={`btn sm${i === 1 ? "" : " ghost"}`}>Get started</Link>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="foot">© {new Date().getFullYear()} Timeline That</div>
+      <section className="sec" id="faq">
+        <div className="head"><div className="eyebrow">FAQ</div><h2>Questions, answered</h2></div>
+        <div className="faq">
+          {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      </section>
+
+      <section className="band" style={{ backgroundImage: `linear-gradient(90deg,rgba(13,24,40,.96) 30%,rgba(13,24,40,.55)),url(${stock(STOCK.photoBasket, 1600)})` }}>
+        <div>
+          <h2>The shoebox of photos deserves better.</h2>
+          <p>Start their timeline tonight. It takes about as long as a cup of coffee.</p>
+          <Link href="/login?mode=signup" className="btn">Start a timeline, free</Link>
+        </div>
+      </section>
+
+      <SiteFooter />
     </>
   );
 }
