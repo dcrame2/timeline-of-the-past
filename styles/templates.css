@@ -17,7 +17,7 @@
 .tl .empty{text-align:center;opacity:.5;padding:30px 0}
 .tl .m{margin-bottom:calc(24px*var(--t-gap))}
 .tl.reveal .m:not(.in){opacity:0}
-.tl.reveal .m.in{animation:t-up .7s both}
+.tl.reveal .m.in{animation:t-reveal .45s ease-out both}
 .tl.reveal .m.now,.tl.reveal .m.now *,.tl.reveal .m.now::before,.tl.reveal .m.now::after{animation:none!important}
 .tl .m h3{font-family:var(--t-display);font-size:calc(19px*var(--t-h)*var(--t-hx,1));font-weight:400;line-height:1.15}
 .tl .m time{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--t-accent)}
@@ -29,6 +29,7 @@
 .tl .pics .ph img{display:block;width:100%;height:100%;object-fit:cover;filter:var(--t-filter)}
 .tl .pics .ph:hover{transform:scale(1.03)}
 @keyframes t-up{from{opacity:0;transform:translateY(16px)}}
+@keyframes t-reveal{from{opacity:0;translate:0 6px}}
 
 /* 1 storybook: a spine that draws itself */
 .tl.storybook .m{position:relative;padding-left:16px}
@@ -47,11 +48,11 @@
 .tl.scrapbook .pics .ph{--rot:-3deg;border:6px solid #fff;border-bottom-width:22px;background:#fff;box-shadow:0 10px 18px -10px rgba(0,0,0,.6);transform:rotate(var(--rot))}
 .tl.scrapbook .pics .ph:nth-child(even){--rot:2.5deg}
 .tl.scrapbook .pics[data-n="1"] .ph{--rot:-1.5deg}
-.tl.reveal.scrapbook .m.in .ph{animation:t-drop .7s cubic-bezier(.2,1.4,.4,1) .15s both}
-.tl.reveal.scrapbook .m.in .ph:nth-child(even){animation-delay:.3s}
+.tl.reveal.scrapbook .m.in .ph{animation:t-drop .5s cubic-bezier(.2,1.3,.4,1) .05s both}
+.tl.reveal.scrapbook .m.in .ph:nth-child(even){animation-delay:.12s}
 .tl.scrapbook .pics .ph:hover{transform:rotate(0) scale(1.06);z-index:2}
 .tl.scrapbook h1::after{content:"";display:block;width:90px;height:16px;margin:4px auto 0;background:var(--t-accent);opacity:.55;transform:rotate(-2deg)}
-@keyframes t-drop{from{opacity:0;transform:translateY(-40px) rotate(-14deg) scale(1.15)}}
+@keyframes t-drop{from{opacity:0;transform:translateY(-12px) rotate(-6deg) scale(1.04)}}
 
 /* 3 gallery: photo-first, slow zoom on the lead photo */
 .tl.gallery{--t-display:'Playfair Display',serif;--t-bg:#F4F1EC;padding-inline:0}
@@ -77,11 +78,11 @@
   background-image:linear-gradient(180deg,var(--hole,var(--t-bg)) 0 10px,transparent 10px),linear-gradient(180deg,var(--hole,var(--t-bg)) 0 10px,transparent 10px);background-size:9px 22px;background-repeat:repeat-y;background-position:12px 0,calc(100% - 12px) 0;animation:t-flick 4s steps(1) infinite}
 .tl.filmstrip .m{display:flex;flex-direction:column;margin:0;padding:calc(12px*var(--t-gap)) 0;border-bottom:3px solid #000}
 .tl.filmstrip .m:last-child{border:0}
-.tl.reveal.filmstrip .m.in{animation:t-reel .8s both}
+.tl.reveal.filmstrip .m.in{animation:t-reel .5s ease-out both}
 .tl.filmstrip .pics{order:-1;margin-bottom:9px}
 .tl.filmstrip .m p{margin-bottom:0}
 .tl.filmstrip .empty{color:#fff}
-@keyframes t-reel{from{opacity:0;transform:translateY(70px)}}
+@keyframes t-reel{from{opacity:0;translate:0 14px}}
 @keyframes t-flick{0%,100%{filter:none}48%{filter:brightness(1.12)}50%{filter:brightness(.94)}}
 
 /* 5 party: loud colour, bouncy cards */
@@ -91,14 +92,14 @@
 .tl.party .m{background:var(--t-accent);color:#1b1206;border-radius:22px;padding:14px;rotate:-1.2deg;transition:rotate .25s,scale .25s}
 .tl.party .m:nth-child(3n+2){background:#34D1BF;rotate:1.4deg}
 .tl.party .m:nth-child(3n){background:#FFC53D;rotate:-.6deg}
-.tl.reveal.party .m.in{animation:t-bounce .7s cubic-bezier(.2,1.6,.4,1) both}
+.tl.reveal.party .m.in{animation:t-bounce .5s cubic-bezier(.2,1.4,.4,1) both}
 .tl.party .m time{color:inherit;font-weight:700;opacity:.7}
 .tl.party .m h3{font-weight:600}
 .tl.party .m:hover{rotate:0deg;scale:1.02}
-@keyframes t-bounce{from{opacity:0;transform:scale(.5) translateY(30px)}}
+@keyframes t-bounce{from{opacity:0;scale:.92}}
 @keyframes t-wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 
 /* animation levels */
 .tl[data-anim=off] *,.tl[data-anim=off] *::before,.tl[data-anim=off] *::after{animation:none!important}
-.tl[data-anim=subtle].party h1,.tl[data-anim=subtle].gallery .ph img,.tl[data-anim=subtle].filmstrip .ms{animation:none}
+.tl[data-anim=subtle].party h1,.tl[data-anim=subtle].gallery .pics .ph:first-child img,.tl[data-anim=subtle].filmstrip .ms{animation:none}
 @media(prefers-reduced-motion:reduce){.tl *,.tl *::before,.tl *::after{animation:none!important}.tl.reveal .m:not(.in){opacity:1}}

@@ -41,7 +41,7 @@ export default function TimelineView({ timeline, moments, photos, full, coverSrc
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
       }),
-      { threshold: 0.15 }
+      { threshold: 0, rootMargin: "0px 0px 80px 0px" }
     );
     items.filter((i) => !i.classList.contains("in")).forEach((i) => io.observe(i));
     return () => io.disconnect();
