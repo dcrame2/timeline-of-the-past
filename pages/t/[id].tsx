@@ -15,7 +15,7 @@ import { useRequireSession } from "@/lib/useSession";
 
 type Upload = { tempId: string; momentId: string; file: File; url: string; position: number; error?: string };
 type Result = { error: { message: string; code?: string } | null };
-type Tab = "moments" | "design" | "details";
+type Tab = "moments" | "design" | "details" | "preview";
 
 const MAX_PHOTOS = 12;
 const PRESETS = ["#F27B35", "#3F8F6B", "#3B6FD9", "#B4489A", "#E0B02F", "#E5484D", "#111111"];
@@ -33,6 +33,8 @@ export default function Editor() {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [sel, setSel] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("moments");
+  // On phones the moments tab shows either the list or one moment, never both.
+  const [pane, setPane] = useState<"list" | "edit">("list");
   const [save, setSave] = useState<"saved" | "saving" | "error">("saved");
   const [notice, setNotice] = useState("");
   const [missing, setMissing] = useState(false);
@@ -82,6 +84,13 @@ export default function Editor() {
     timers.current.set(key, { t, fn });
   }, [run]);
 
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 901px)");
+    const on = () => { if (wide.matches) setTab((t) => (t === "preview" ? "moments" : t)); };
+    wide.addEventListener("change", on);
+    return () => wide.removeEventListener("change", on);
+  }, []);
+
   // Don't lose the last keystrokes when leaving the page.
   useEffect(() => {
     const pending = timers.current;
@@ -121,7 +130,7 @@ export default function Editor() {
       created = r.data as Moment | null;
       return r;
     });
-    if (created) { setMoments((ms) => [...ms, created!]); setSel((created as Moment).id); setTab("moments"); }
+    if (created) { setMoments((ms) => [...ms, created!]); setSel((created as Moment).id); setTab("moments"); setPane("edit"); }
   };
   const deleteMoment = async (m: Moment) => {
     if (!confirm(`Delete "${m.title || "this moment"}" and its photos?`)) return;
@@ -133,6 +142,7 @@ export default function Editor() {
     setMoments(rest);
     setPhotos((ps) => ps.filter((p) => p.moment_id !== m.id));
     setSel(sortMoments(rest, "asc")[0]?.id ?? null);
+    setPane("list");
   };
   const setDate = (m: Moment, y: number | null, mo: number | null, d: number | null) => {
     if (!y || y < 1 || y > 9999) return patchMoment(m.id, { happened_on: null, date_precision: "year" }, "date");
@@ -176,6 +186,11 @@ export default function Editor() {
     if (error) return;
     setPhotos((ps) => ps.filter((x) => x.id !== p.id));
     removeStored([p.storage_path]);
+  };
+  const movePhoto = (id: string, dir: -1 | 1) => {
+    const i = currentPhotos.findIndex((p) => p.id === id);
+    const target = currentPhotos[i + dir];
+    if (target) { dragId.current = id; dropPhotoOn(target.id); }
   };
   const dropPhotoOn = (targetId: string) => {
     const from = dragId.current;
@@ -253,21 +268,19 @@ export default function Editor() {
       <Head><title>{`${tl.title} · Timeline That`}</title></Head>
       <AppBar>
         <div className="etabs">
-          {(["moments", "design", "details"] as Tab[]).map((t) => (
-            <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-              {{ moments: "Moments", design: "Customise", details: "Page details" }[t]}
-            </button>
+          {([["moments", "Moments"], ["design", "Customise"], ["details", "Page details"]] as [Tab, string][]).map(([t, label]) => (
+            <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{label}</button>
           ))}
         </div>
         <span className={`saved${save === "saving" ? " busy" : save === "error" ? " bad" : ""}`}>
           {save === "saving" ? "Saving…" : save === "error" ? "Not saved" : "Saved"}
         </span>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <Link href={`/preview/${id}`} target="_blank" className="btn ghost sm">Preview</Link>
+          <Link href={`/preview/${id}`} target="_blank" className="btn ghost sm desk-only">Preview</Link>
           {tl.published ? (
             <>
               <button className="btn ghost sm" onClick={copyLink}>{copied ? "Copied" : "Copy link"}</button>
-              <button className="btn ghost sm" onClick={unpublish}>Unpublish</button>
+              <button className="btn ghost sm desk-only" onClick={unpublish}>Unpublish</button>
             </>
           ) : (
             <button className="btn sm" onClick={publish}>{tl.paid_at ? "Publish again" : "Publish"}</button>
@@ -282,7 +295,7 @@ export default function Editor() {
       )}
 
       {tab === "moments" && (
-        <div className="app edit">
+        <div className={`app edit pane-${current ? pane : "list"}`}>
           <aside className="side">
             <header>
               <small><Link href="/dashboard">← All timelines</Link></small>
@@ -292,7 +305,7 @@ export default function Editor() {
             {ordered.map((m) => {
               const first = photos.filter((p) => p.moment_id === m.id).sort((a, b) => a.position - b.position)[0];
               return (
-                <button key={m.id} className={`mom${m.id === sel ? " on" : ""}`} onClick={() => setSel(m.id)}>
+                <button key={m.id} className={`mom${m.id === sel ? " on" : ""}`} onClick={() => { setSel(m.id); setPane("edit"); }}>
                   <div className="thumb">{first ? <img src={photoUrl(first.storage_path)} alt="" /> : "—"}</div>
                   <div>{m.title || "Untitled moment"}<small>{formatMomentDate(m) || "No date yet"}</small></div>
                 </button>
@@ -311,11 +324,12 @@ export default function Editor() {
               </div>
             ) : (
               <div key={current.id}>
+                <button className="mback" onClick={() => setPane("list")}>← All moments</button>
                 <input className="inp t" placeholder="What happened?" maxLength={160} value={current.title}
                   onChange={(e) => patchMoment(current.id, { title: e.target.value })} aria-label="Moment title" />
                 <label>When · add as much as you know</label>
                 <div className="row" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
-                  <input className="inp" type="number" min={1} max={9999} placeholder="Year" aria-label="Year" value={cy ?? ""}
+                  <input className="inp" type="number" inputMode="numeric" min={1} max={9999} placeholder="Year" aria-label="Year" value={cy ?? ""}
                     onChange={(e) => setDate(current, e.target.value ? Number(e.target.value) : null, prec === "year" ? null : cm, prec === "day" ? cd : null)} />
                   <select className="inp" aria-label="Month" disabled={!cy} value={prec === "year" || !cm ? "" : cm}
                     onChange={(e) => setDate(current, cy, e.target.value ? Number(e.target.value) : null, prec === "day" ? cd : null)}>
@@ -331,13 +345,17 @@ export default function Editor() {
                 <label htmlFor="story">The story</label>
                 <textarea id="story" className="inp" rows={5} maxLength={8000} placeholder="A few sentences about this moment."
                   value={current.story ?? ""} onChange={(e) => patchMoment(current.id, { story: e.target.value })} />
-                <label>Photos · drag to reorder</label>
+                <label>Photos <span className="desk-only">· drag to reorder</span></label>
                 <div className="grid">
                   {currentPhotos.map((p) => (
                     <div className="cell" key={p.id} draggable onDragStart={() => { dragId.current = p.id; }}
                       onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); dropPhotoOn(p.id); }}>
                       <img src={photoUrl(p.storage_path)} alt="" draggable={false} />
                       <button className="x" aria-label="Remove photo" onClick={() => removePhoto(p)}>×</button>
+                      <div className="mv">
+                        <button aria-label="Move photo earlier" disabled={p.id === currentPhotos[0]?.id} onClick={() => movePhoto(p.id, -1)}>‹</button>
+                        <button aria-label="Move photo later" disabled={p.id === currentPhotos[currentPhotos.length - 1]?.id} onClick={() => movePhoto(p.id, 1)}>›</button>
+                      </div>
                     </div>
                   ))}
                   {currentUploads.map((u) => u.error ? (
@@ -430,7 +448,7 @@ export default function Editor() {
 
       {tab === "details" && (
         <div className="app details">
-          <div className="main" style={{ borderRight: "1px solid var(--line)" }}>
+          <div className="main">
             <label htmlFor="title" style={{ marginTop: 0 }}>Title</label>
             <input id="title" className="inp" maxLength={120} value={tl.title} onChange={(e) => e.target.value.trim() ? patchTimeline({ title: e.target.value }) : setTl({ ...tl, title: e.target.value })} />
             <label htmlFor="subtitle">Line under the title</label>
@@ -452,11 +470,30 @@ export default function Editor() {
               <input id="slug" className="inp" value={slugDraft} onChange={(e) => setSlugDraft(e.target.value)} onBlur={saveSlug} />
             </div>
             {slugError ? <div className="msg" role="alert">{slugError}</div> : <p className="hint">Changing this breaks any link you have already shared.</p>}
+            <label>Sharing</label>
+            <div className="share">
+              <span className={`pill${tl.published ? " live" : ""}`}>{tl.published ? "● Published" : "Draft: only you can see it"}</span>
+              {tl.published ? (
+                <>
+                  <button className="btn ghost sm" onClick={copyLink}>{copied ? "Copied" : "Copy link"}</button>
+                  <button className="btn ghost sm" onClick={unpublish}>Unpublish</button>
+                </>
+              ) : (
+                <button className="btn sm" onClick={publish}>{tl.paid_at ? "Publish again" : "Publish (uses 1 credit)"}</button>
+              )}
+            </div>
             <button className="btn danger sm" style={{ marginTop: 36 }} onClick={deleteTimeline}>Delete this timeline</button>
           </div>
           <div className="stage"><div className="frame">{preview}</div></div>
         </div>
       )}
+      {tab === "preview" && <div className="mpreview">{preview}</div>}
+
+      <nav className="mtabs" aria-label="Editor sections">
+        {([["moments", "Moments"], ["design", "Customise"], ["details", "Details"], ["preview", "Preview"]] as [Tab, string][]).map(([t, label]) => (
+          <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{label}</button>
+        ))}
+      </nav>
     </>
   );
 }

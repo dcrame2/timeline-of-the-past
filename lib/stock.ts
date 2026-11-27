@@ -3,7 +3,8 @@
 export const STOCK = {
   babyScale: "1680554739046-2b46bca9851e", // Nationaal Archief
   motherBaby: "1686488592694-9a574a37b0ca", // Annie Spratt
-  youngMan: "1632235878369-2a606af75c6f", // Roce Vu
+  firstCar: "1680181479925-f944ab8687df", // Annie Spratt
+  youngSuit: "1693811124675-5cb934b527a3", // Annie Spratt
   weddingCouple: "1764438740052-43095acfe41a", // Kevin Feller
   weddingDance: "1583504386975-0c074131a0b4", // Boston Public Library
   hardwareInside: "1765744893064-dce3184289ef", // Artem Korolev

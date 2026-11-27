@@ -28,9 +28,17 @@ export function AppBar({ children, credits }: { children?: ReactNode; credits?: 
             {credits} {credits === 1 ? "credit" : "credits"}
           </Link>
         )}
-        <Link href="/dashboard">Timelines</Link>
-        <Link href="/billing">Buy credits</Link>
-        <button onClick={signOut}>Sign out</button>
+        <Link href="/dashboard" className="desk-only">Timelines</Link>
+        <Link href="/billing" className="desk-only">Buy credits</Link>
+        <button onClick={signOut} className="desk-only">Sign out</button>
+        <details className="amenu">
+          <summary aria-label="Menu"><span /><span /><span /></summary>
+          <div>
+            <Link href="/dashboard">Your timelines</Link>
+            <Link href="/billing">Buy credits</Link>
+            <button onClick={signOut}>Sign out</button>
+          </div>
+        </details>
       </nav>
     </div>
   );
