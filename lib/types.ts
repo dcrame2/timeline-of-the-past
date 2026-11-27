@@ -128,8 +128,8 @@ export function slugProblem(slug: string): string | null {
 export const FREE_PHOTO_LIMIT = 25;
 
 export const PACKS = [
-  { id: "keepsake", name: "Keepsake", credits: 1, price: 19, note: "per timeline" },
-  { id: "family", name: "Family pack", credits: 3, price: 49, note: "3 Keepsakes, save $8" },
+  { id: "keepsake", name: "Keepsake", credits: 1, price: 19, note: "per timeline, once" },
+  { id: "family", name: "3 Keepsakes", credits: 3, price: 49, note: "save $8" },
 ] as const;
 
 export const KEEPSAKE_PERKS = [

@@ -75,7 +75,7 @@ export default function Login() {
       <form className="auth" onSubmit={submit}>
         <Logo />
         <h1>{heading}</h1>
-        {mode === "signup" && <p>Free to build and share. No card needed.</p>}
+        {mode === "signup" && <p>Your first timeline is free. No card needed.</p>}
         {mode === "signup" && (
           <><label htmlFor="name">Your name</label>
           <input id="name" className="inp" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></>

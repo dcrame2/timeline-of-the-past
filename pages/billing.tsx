@@ -52,7 +52,7 @@ export default function Billing() {
       <AppBar credits={credits} />
       <div className="wrap">
         <h1>Keepsakes</h1>
-        <p className="sub">A Keepsake unlocks one timeline for good. Buy one from any timeline&apos;s ★ Upgrade button, or get credits here to use later. You have {credits ?? "…"} {credits === 1 ? "credit" : "credits"}.</p>
+        <p className="sub">Your first timeline is free. A Keepsake unlocks everything on a timeline, and every timeline after your first one is a Keepsake. Buy them here to use later, or from a timeline&apos;s ★ Upgrade button. You have {credits ?? "…"} {credits === 1 ? "credit" : "credits"}.</p>
         {success && <div className="msg ok" style={{ marginBottom: 20 }}>Payment received. Your credits will appear here within a few seconds.</div>}
         {error && <div className="msg" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         <ul className="perks" style={{ margin: "0 0 28px" }}>{KEEPSAKE_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>

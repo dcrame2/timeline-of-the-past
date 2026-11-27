@@ -56,9 +56,9 @@ export default function UpgradeDialog({ timelineId, credits, accessToken, reason
               {busy === keepsake.id ? "Opening checkout…" : `Upgrade for $${keepsake.price}`}
             </button>
             <button className="btn ghost wide" disabled={!!busy} onClick={() => pay(family.id)}>
-              {busy === family.id ? "Opening checkout…" : `Family pack: 3 Keepsakes for $${family.price}`}
+              {busy === family.id ? "Opening checkout…" : `3 Keepsakes for $${family.price} (save $8)`}
             </button>
-            <p className="hint" style={{ textAlign: "center" }}>One-time payment through Stripe. The Family pack upgrades this timeline and leaves 2 credits for others.</p>
+            <p className="hint" style={{ textAlign: "center" }}>One-time payment through Stripe, no subscription. With 3 Keepsakes, this timeline is upgraded and you keep 2 for new timelines.</p>
           </>
         )}
       </div>

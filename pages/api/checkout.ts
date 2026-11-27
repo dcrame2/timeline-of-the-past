@@ -24,6 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     timelineId = data.id;
   }
 
+  const fromDashboard = req.body?.returnTo === "dashboard";
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
     const origin = process.env.NEXT_PUBLIC_SITE_URL || req.headers.origin || `http://${req.headers.host}`;
@@ -33,8 +34,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       client_reference_id: user.id,
       customer_email: user.email,
       metadata: { user_id: user.id, pack: packId, ...(timelineId ? { timeline_id: timelineId } : {}) },
-      success_url: timelineId ? `${origin}/t/${timelineId}?upgraded=1` : `${origin}/billing?success=1`,
-      cancel_url: timelineId ? `${origin}/t/${timelineId}` : `${origin}/billing`,
+      success_url: timelineId ? `${origin}/t/${timelineId}?upgraded=1` : fromDashboard ? `${origin}/dashboard?purchased=1` : `${origin}/billing?success=1`,
+      cancel_url: timelineId ? `${origin}/t/${timelineId}` : fromDashboard ? `${origin}/dashboard` : `${origin}/billing`,
     });
     return res.status(200).json({ url: session.url });
   } catch (err) {

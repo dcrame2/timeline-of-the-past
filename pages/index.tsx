@@ -37,7 +37,8 @@ const faqs = [
   ["Who can see my timeline?", "Only people you send the link to. Timelines aren't listed anywhere, we ask search engines not to index them, and you can unpublish at any time. Keepsakes can also add a password."],
   ["Can family add their own memories?", "Yes, on a Keepsake. Visitors tap \"Add a memory\", write a few lines and add up to three photos. It waits in your Memories inbox until you approve it."],
   ["How many photos can I add?", "Free timelines hold 25 photos. A Keepsake has no total limit, with up to 12 photos per moment."],
-  ["What does it cost?", "Building and sharing are free. Upgrading a timeline to a Keepsake is a one-time $19, or $49 for three. There's no subscription."],
+  ["What does it cost?", "Your first timeline is free, with up to 25 photos and a small badge. To unlock everything, or to make more than one, each timeline is a Keepsake: $19 once, or 3 for $49. There's no subscription."],
+  ["What's a Keepsake?", "An upgrade for one timeline, paid once. It removes the photo limit and the badge, and adds memories from family, a password and your own web address. Every timeline after your free one is a Keepsake."],
   ["Can I change it after it's published?", "Yes. Edit the moments, photos or design whenever you like and the shared page updates when you save."],
   ["Can I make one for someone who has passed away?", "Yes, and many people do. The calmer templates with animation turned down work well for a service or a remembrance page."],
 ];
@@ -64,7 +65,7 @@ export default function Home() {
             <Link href="/login?mode=signup" className="btn">Start a timeline, free</Link>
             <Link href="/example" className="btn ghost">See an example</Link>
           </div>
-          <small>Free to build and share. Upgrade to a Keepsake for $19, once.</small>
+          <small>Your first timeline is free. No card needed.</small>
         </div>
         <div className="stack" aria-hidden>
           {polaroids.map((p, i) => (
@@ -132,34 +133,36 @@ export default function Home() {
 
       <section className="how" id="pricing">
         <div className="price">
-          <h2>Free to make. $19 to make it a Keepsake.</h2>
-          <p>No subscription. Pay once for the timelines that matter most.</p>
+          <h2>Start free. Upgrade the ones that matter.</h2>
+          <p>Your first timeline is free. A Keepsake unlocks everything on a timeline for a one-time $19. No subscription.</p>
           <div className="plans">
             <div className="plan">
-              <h4>Free</h4>
+              <h4>Try it free</h4>
               <div className="amt">$0</div>
               <ul>
-                <li>Build and share as many timelines as you like</li>
+                <li>One free timeline</li>
                 <li>All five templates, every colour and font</li>
-                <li>Up to {FREE_PHOTO_LIMIT} photos per timeline</li>
+                <li>Up to {FREE_PHOTO_LIMIT} photos</li>
                 <li>Small &ldquo;Made with timelinethat&rdquo; badge</li>
               </ul>
-              <Link href="/login?mode=signup" className="btn sm ghost">Start free</Link>
+              <Link href="/login?mode=signup" className="btn sm ghost">Start your free timeline</Link>
             </div>
             <div className="plan best">
               <div className="tag">Most popular</div>
               <h4>Keepsake</h4>
               <div className="amt">$19 <small>per timeline, once</small></div>
+              <p className="planlead">Upgrade your free timeline, or start a new one. Everything in Free, plus:</p>
               <ul>{KEEPSAKE_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
               <Link href="/login?mode=signup" className="btn sm">Start free, upgrade anytime</Link>
             </div>
             <div className="plan">
-              <h4>Family pack</h4>
+              <h4>3 Keepsakes</h4>
               <div className="amt">$49 <small>save $8</small></div>
+              <p className="planlead">Making more than one? Same Keepsake, three at a time.</p>
               <ul>
-                <li>Three Keepsakes to use on any timelines</li>
                 <li>One for each grandparent, or each kid</li>
-                <li>Credits never expire</li>
+                <li>Use them on any timeline, now or later</li>
+                <li>They never expire</li>
               </ul>
               <Link href="/login?mode=signup" className="btn sm ghost">Get started</Link>
             </div>

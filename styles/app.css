@@ -375,3 +375,13 @@ button.link{color:var(--accent);font-weight:600;text-decoration:underline;paddin
 .plans.two{grid-template-columns:repeat(2,1fr);max-width:760px}
 @media(max-width:900px){.plans.two{grid-template-columns:1fr}}
 .plan .amt small{font-size:13px}
+
+.planlead{color:var(--ink);font-size:14px;margin:10px 0 -4px}
+.tcard.new small{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.tcard.new{flex-direction:column}
+.buycard{padding:18px;gap:8px;justify-content:center}
+.buycard h3{font-family:var(--display);font-size:20px}
+.buycard p{color:var(--muted);font-size:13.5px}
+.buycard .perks{margin:4px 0 6px;font-size:13.5px;gap:4px}
+.buycard .btn{justify-content:center}
+.buycard .link{align-self:center;margin-top:2px;font-size:13px}
