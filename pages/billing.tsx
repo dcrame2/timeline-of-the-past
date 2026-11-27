@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { AppBar } from "@/components/Chrome";
 import { supabase } from "@/lib/supabase";
-import { PACKS } from "@/lib/types";
+import { KEEPSAKE_PERKS, PACKS } from "@/lib/types";
 import { useRequireSession } from "@/lib/useSession";
 
 export default function Billing() {
@@ -48,20 +48,20 @@ export default function Billing() {
   if (!session) return <div className="center">Loading…</div>;
   return (
     <>
-      <Head><title>Buy credits · Timeline That</title></Head>
+      <Head><title>Keepsakes · Timeline That</title></Head>
       <AppBar credits={credits} />
       <div className="wrap">
-        <h1>Timeline credits</h1>
-        <p className="sub">One credit publishes one timeline, for good. You have {credits ?? "…"} {credits === 1 ? "credit" : "credits"}.</p>
-        {router.query.need === "1" && <div className="banner">You need a credit to publish that timeline. Your work is saved.</div>}
+        <h1>Keepsakes</h1>
+        <p className="sub">A Keepsake unlocks one timeline for good. Buy one from any timeline&apos;s ★ Upgrade button, or get credits here to use later. You have {credits ?? "…"} {credits === 1 ? "credit" : "credits"}.</p>
         {success && <div className="msg ok" style={{ marginBottom: 20 }}>Payment received. Your credits will appear here within a few seconds.</div>}
         {error && <div className="msg" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
-        <div className="plans">
+        <ul className="perks" style={{ margin: "0 0 28px" }}>{KEEPSAKE_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
+        <div className="plans two">
           {PACKS.map((p, i) => (
             <div className={`plan${i === 1 ? " best" : ""}`} key={p.id}>
               <h4>{p.name}</h4>
               <div className="amt">${p.price} {p.note && <small>{p.note}</small>}</div>
-              <ul><li>{p.credits} {p.credits === 1 ? "credit" : "credits"}</li><li>One-time payment</li><li>Credits never expire</li></ul>
+              <ul><li>{p.credits === 1 ? "Upgrades 1 timeline" : `Upgrades ${p.credits} timelines`}</li><li>One-time payment</li><li>Credits never expire</li></ul>
               <button className={`btn sm${i === 1 ? "" : " ghost"}`} disabled={!!busy} onClick={() => buy(p.id)}>
                 {busy === p.id ? "Opening checkout…" : "Buy"}
               </button>

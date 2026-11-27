@@ -12,6 +12,7 @@ export default function Dashboard() {
   const router = useRouter();
   const [timelines, setTimelines] = useState<Timeline[] | null>(null);
   const [credits, setCredits] = useState<number | null>(null);
+  const [pending, setPending] = useState<Record<string, number>>({});
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
@@ -22,6 +23,11 @@ export default function Dashboard() {
       .then(({ data, error }) => { if (error) setError(error.message); setTimelines((data ?? []) as Timeline[]); });
     supabase.from("profiles").select("timeline_credits").eq("id", session.user.id).maybeSingle()
       .then(({ data }) => setCredits(data?.timeline_credits ?? 0));
+    supabase.from("suggestions").select("timeline_id").then(({ data }) => {
+      const counts: Record<string, number> = {};
+      (data ?? []).forEach((r) => { counts[r.timeline_id] = (counts[r.timeline_id] ?? 0) + 1; });
+      setPending(counts);
+    });
   }, [session]);
 
   const create = async (e: FormEvent) => {
@@ -42,7 +48,7 @@ export default function Dashboard() {
       <AppBar credits={credits} />
       <div className="wrap">
         <h1>Your timelines</h1>
-        <p className="sub">Build as many as you like. Publishing one uses a credit.</p>
+        <p className="sub">Every timeline is free to build and share. Make the special ones a Keepsake.</p>
         {error && <div className="msg" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         <div className="cards">
           {creating ? (
@@ -62,7 +68,11 @@ export default function Dashboard() {
               <div className="img">{t.cover_path ? <img src={photoUrl(t.cover_path)} alt="" /> : t.title.charAt(0).toUpperCase()}</div>
               <div className="body">
                 <h3>{t.title}</h3>
-                <span className={`pill${t.published ? " live" : ""}`}>{t.published ? "● Published" : "Draft"}</span>
+                <div className="tags">
+                  <span className={`pill${t.published ? " live" : ""}`}>{t.published ? "● Published" : "Draft"}</span>
+                  {t.paid_at && <span className="pill keep">★ Keepsake</span>}
+                  {pending[t.id] > 0 && <span className="pill credits">{pending[t.id]} new {pending[t.id] === 1 ? "memory" : "memories"}</span>}
+                </div>
               </div>
             </Link>
           ))}

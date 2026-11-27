@@ -23,7 +23,7 @@ export function AppBar({ children, credits }: { children?: ReactNode; credits?: 
       <Logo href="/dashboard" />
       {children}
       <nav>
-        {typeof credits === "number" && (
+        {typeof credits === "number" && credits > 0 && (
           <Link href="/billing" className="pill credits">
             {credits} {credits === 1 ? "credit" : "credits"}
           </Link>

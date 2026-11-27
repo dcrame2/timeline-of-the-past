@@ -30,12 +30,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const userId = session.metadata?.user_id;
     if (session.payment_status === "paid" && pack && userId) {
       // grant_purchase records the Stripe session id, so a repeated delivery adds nothing.
-      const { error } = await serviceClient().rpc("grant_purchase", {
+      const db = serviceClient();
+      const { data: isNew, error } = await db.rpc("grant_purchase", {
         p_user: userId, p_session: session.id, p_credits: pack.credits, p_amount_cents: session.amount_total ?? 0,
       });
       if (error) {
         console.error("grant_purchase failed", error);
         return res.status(500).send("Could not grant credits"); // Stripe will retry
+      }
+      // Bought from a timeline's Upgrade button: use one credit on it right away. If this fails the credit
+      // stays on the account and the owner can apply it from the editor.
+      const timelineId = session.metadata?.timeline_id;
+      if (isNew && timelineId) {
+        const up = await db.rpc("upgrade_timeline_for", { p_user: userId, p_timeline: timelineId });
+        if (up.error) console.error("upgrade after purchase failed", up.error);
       }
     }
   }

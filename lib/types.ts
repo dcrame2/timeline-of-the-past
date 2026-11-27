@@ -82,11 +82,17 @@ export type Photo = {
 export type Moment = {
   id: string; timeline_id: string; happened_on: string | null;
   date_precision: "day" | "month" | "year"; title: string; story: string | null; position: number;
+  contributor?: string | null;
+};
+export type Suggestion = {
+  id: string; timeline_id: string; name: string; title: string; story: string | null;
+  happened_on: string | null; date_precision: "day" | "month" | "year"; photo_paths: string[]; created_at: string;
 };
 export type Timeline = {
   id: string; owner_id: string; slug: string; title: string; subtitle: string | null;
   intro: string | null; cover_path: string | null; template: TemplateId; design: unknown;
   published: boolean; paid_at: string | null; created_at: string; updated_at: string;
+  has_password?: boolean; allow_suggestions?: boolean;
 };
 
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -118,8 +124,18 @@ export function slugProblem(slug: string): string | null {
   return null;
 }
 
+/** Free timelines hold this many photos; a Keepsake has no total limit. Enforced in the database too. */
+export const FREE_PHOTO_LIMIT = 25;
+
 export const PACKS = [
-  { id: "one", name: "One timeline", credits: 1, price: 10, note: "" },
-  { id: "three", name: "Three timelines", credits: 3, price: 25, note: "save $5" },
-  { id: "five", name: "Five timelines", credits: 5, price: 35, note: "save $15" },
+  { id: "keepsake", name: "Keepsake", credits: 1, price: 19, note: "per timeline" },
+  { id: "family", name: "Family pack", credits: 3, price: 49, note: "3 Keepsakes, save $8" },
 ] as const;
+
+export const KEEPSAKE_PERKS = [
+  "Unlimited photos",
+  "Family and friends can add memories, with your approval",
+  "Password protection",
+  "Choose your own web address",
+  "No \"Made with timelinethat\" badge",
+];

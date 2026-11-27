@@ -71,6 +71,7 @@ export default function TimelineView({ timeline, moments, photos, full, coverSrc
                 {date && <time>{date}</time>}
                 {m.title && <h3>{m.title}</h3>}
                 {m.story && <p>{m.story}</p>}
+                {m.contributor && <span className="by">Shared by {m.contributor}</span>}
                 {pics.length > 0 && (
                   <div className="pics" data-n={Math.min(pics.length, 3)}>
                     {pics.map((p) => (

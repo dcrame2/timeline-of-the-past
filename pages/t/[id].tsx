@@ -4,18 +4,19 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppBar } from "@/components/Chrome";
 import TimelineView from "@/components/TimelineView";
+import UpgradeDialog from "@/components/UpgradeDialog";
 import { loadTimeline } from "@/lib/data";
 import { addPhoto, removeStored, uploadCover } from "@/lib/photos";
 import { photoUrl, supabase } from "@/lib/supabase";
 import {
-  BODY_FONTS, HEADING_FONTS, TEMPLATES, formatMomentDate, normalizeDesign, slugProblem, sortMoments,
-  type Design, type Moment, type Photo, type Timeline,
+  BODY_FONTS, FREE_PHOTO_LIMIT, HEADING_FONTS, TEMPLATES, formatMomentDate, normalizeDesign, slugProblem, sortMoments,
+  type Design, type Moment, type Photo, type Suggestion, type Timeline,
 } from "@/lib/types";
 import { useRequireSession } from "@/lib/useSession";
 
 type Upload = { tempId: string; momentId: string; file: File; url: string; position: number; error?: string };
 type Result = { error: { message: string; code?: string } | null };
-type Tab = "moments" | "design" | "details" | "preview";
+type Tab = "moments" | "design" | "details" | "memories" | "preview";
 
 const MAX_PHOTOS = 12;
 const PRESETS = ["#F27B35", "#3F8F6B", "#3B6FD9", "#B4489A", "#E0B02F", "#E5484D", "#111111"];
@@ -42,6 +43,12 @@ export default function Editor() {
   const [slugError, setSlugError] = useState("");
   const [copied, setCopied] = useState(false);
   const [dropOver, setDropOver] = useState(false);
+  const [credits, setCredits] = useState(0);
+  const [upgrade, setUpgrade] = useState<{ reason?: string } | null>(null);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [reviewing, setReviewing] = useState("");
+  const [pwDraft, setPwDraft] = useState("");
+  const [pwMsg, setPwMsg] = useState("");
 
   const timers = useRef(new Map<string, { t: ReturnType<typeof setTimeout>; fn: () => PromiseLike<Result> }>());
   const inflight = useRef(0);
@@ -58,7 +65,31 @@ export default function Editor() {
       setSlugDraft(d.timeline.slug);
       setSel(sortMoments(d.moments, "asc")[0]?.id ?? null);
     });
+    supabase.from("profiles").select("timeline_credits").eq("id", session.user.id).maybeSingle()
+      .then(({ data }) => setCredits(data?.timeline_credits ?? 0));
+    supabase.from("suggestions").select("*").eq("timeline_id", id).order("created_at")
+      .then(({ data }) => setSuggestions((data ?? []) as Suggestion[]));
   }, [session, id]);
+
+  // Back from Stripe: the payment confirmation can take a few seconds to arrive.
+  const upgradedReturn = router.query.upgraded === "1";
+  useEffect(() => {
+    if (!upgradedReturn || !id) return;
+    let stop = false;
+    const check = async (left: number) => {
+      const { data } = await supabase.from("timelines").select("paid_at").eq("id", id).maybeSingle();
+      if (stop) return;
+      if (data?.paid_at) {
+        setTl((t) => (t ? { ...t, paid_at: data.paid_at } : t));
+        setNotice("Payment received. This timeline is now a Keepsake.");
+        router.replace(`/t/${id}`, undefined, { shallow: true });
+      } else if (left > 0) setTimeout(() => check(left - 1), 2000);
+      else setNotice("Payment received. The upgrade is taking a moment; refresh in a minute if it doesn't show.");
+    };
+    check(10);
+    return () => { stop = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upgradedReturn, id]);
 
   // ---- saving ----
   const run = useCallback(async (fn: () => PromiseLike<Result>) => {
@@ -101,6 +132,8 @@ export default function Editor() {
   if (!session || !tl || !id) return <div className="center">Loading…</div>;
 
   const design = normalizeDesign(tl.design);
+  const keepsake = !!tl.paid_at;
+  const freeRoom = keepsake ? Infinity : FREE_PHOTO_LIMIT - photos.length - uploads.filter((u) => !u.error).length;
   const ordered = sortMoments(moments, "asc");
   const current = moments.find((m) => m.id === sel) ?? null;
   const currentPhotos = current ? photos.filter((p) => p.moment_id === current.id).sort((a, b) => a.position - b.position) : [];
@@ -163,14 +196,18 @@ export default function Editor() {
       setUploads((us) => us.filter((x) => x.tempId !== u.tempId));
       URL.revokeObjectURL(u.url);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Upload failed";
+      const raw = err instanceof Error ? err.message : "Upload failed";
+      const message = /free_photo_limit/.test(raw) ? `Free timelines hold ${FREE_PHOTO_LIMIT} photos.` : raw;
       setUploads((us) => us.map((x) => (x.tempId === u.tempId ? { ...x, error: message } : x)));
     }
   };
   const addFiles = (momentId: string, list: FileList | File[]) => {
-    const room = MAX_PHOTOS - currentPhotos.length - currentUploads.length;
+    const room = Math.min(MAX_PHOTOS - currentPhotos.length - currentUploads.length, freeRoom);
     const files = Array.from(list).filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
-    if (files.length > room) setNotice(`A moment can hold ${MAX_PHOTOS} photos. Added the first ${Math.max(room, 0)}.`);
+    if (files.length > room) {
+      if (room === freeRoom) setUpgrade({ reason: `Free timelines hold ${FREE_PHOTO_LIMIT} photos${room > 0 ? `, so only the first ${room} were added` : ""}. A Keepsake has no limit.` });
+      else setNotice(`A moment can hold ${MAX_PHOTOS} photos. Added the first ${Math.max(room, 0)}.`);
+    }
     const base = Math.max(-1, ...currentPhotos.map((p) => p.position), ...currentUploads.map((u) => u.position)) + 1;
     const items: Upload[] = files.slice(0, Math.max(room, 0)).map((file, i) => ({
       tempId: crypto.randomUUID(), momentId, file, url: URL.createObjectURL(file), position: base + i,
@@ -212,11 +249,8 @@ export default function Editor() {
   const publicUrl = typeof window === "undefined" ? "" : `${window.location.origin}/${tl.slug}`;
   const publish = async () => {
     const { error } = await supabase.rpc("publish_timeline", { p_timeline: id });
-    if (error) {
-      if (/no credits/i.test(error.message)) return router.push("/billing?need=1");
-      return setNotice(error.message);
-    }
-    setTl({ ...tl, published: true, paid_at: tl.paid_at ?? new Date().toISOString() });
+    if (error) return setNotice(error.message);
+    setTl({ ...tl, published: true });
   };
   const unpublish = async () => {
     const { error } = await supabase.rpc("unpublish_timeline", { p_timeline: id });
@@ -239,6 +273,30 @@ export default function Editor() {
     if (error) return setSlugError(error.code === "23505" ? "That address is already taken." : error.message);
     setSlugError("");
     setTl({ ...tl, slug });
+  };
+  const savePassword = async (clear = false) => {
+    setPwMsg("");
+    const { error } = await supabase.rpc("set_timeline_password", { p_timeline: id, p_password: clear ? null : pwDraft });
+    if (error) return setPwMsg(error.message);
+    setTl({ ...tl, has_password: !clear });
+    setPwDraft("");
+    setPwMsg(clear ? "Password removed. Anyone with the link can open it." : "Password saved. Visitors will need it to open the page.");
+  };
+  const review = async (sg: Suggestion, action: "approve" | "decline") => {
+    setReviewing(sg.id);
+    const res = await fetch("/api/suggestions/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ id: sg.id, action }),
+    });
+    const body = await res.json();
+    setReviewing("");
+    if (!res.ok) return setNotice(body.error || "Couldn't review that memory.");
+    setSuggestions((ss) => ss.filter((x) => x.id !== sg.id));
+    if (action === "approve") {
+      setMoments((ms) => [...ms, body.moment]);
+      setPhotos((ps) => [...ps, ...body.photos]);
+    }
   };
   const setCover = async (file: File | null) => {
     const old = tl.cover_path;
@@ -268,14 +326,19 @@ export default function Editor() {
       <Head><title>{`${tl.title} · Timeline That`}</title></Head>
       <AppBar>
         <div className="etabs">
-          {([["moments", "Moments"], ["design", "Customise"], ["details", "Page details"]] as [Tab, string][]).map(([t, label]) => (
-            <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{label}</button>
+          {([["moments", "Moments"], ["design", "Customise"], ["details", "Page details"], ["memories", "Memories"]] as [Tab, string][]).map(([t, label]) => (
+            <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+              {label}{t === "memories" && suggestions.length > 0 && <b className="count">{suggestions.length}</b>}
+            </button>
           ))}
         </div>
         <span className={`saved${save === "saving" ? " busy" : save === "error" ? " bad" : ""}`}>
           {save === "saving" ? "Saving…" : save === "error" ? "Not saved" : "Saved"}
         </span>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          {keepsake
+            ? <span className="pill keep desk-only">★ Keepsake</span>
+            : <button className="btn ghost sm upg" onClick={() => setUpgrade({})}>★ Upgrade</button>}
           <Link href={`/preview/${id}`} target="_blank" className="btn ghost sm desk-only">Preview</Link>
           {tl.published ? (
             <>
@@ -283,10 +346,15 @@ export default function Editor() {
               <button className="btn ghost sm desk-only" onClick={unpublish}>Unpublish</button>
             </>
           ) : (
-            <button className="btn sm" onClick={publish}>{tl.paid_at ? "Publish again" : "Publish"}</button>
+            <button className="btn sm" onClick={publish}>Publish</button>
           )}
         </div>
       </AppBar>
+      {upgrade && (
+        <UpgradeDialog timelineId={id} credits={credits} accessToken={session.access_token} reason={upgrade.reason}
+          onClose={() => setUpgrade(null)}
+          onUpgraded={() => { setTl({ ...tl, paid_at: new Date().toISOString() }); setCredits((c) => Math.max(0, c - 1)); setUpgrade(null); setNotice("This timeline is now a Keepsake."); }} />
+      )}
 
       {notice && (
         <div className="banner" style={{ margin: 0, borderRadius: 0 }} role="status">
@@ -368,7 +436,12 @@ export default function Editor() {
                   ) : (
                     <div className="cell busy" key={u.tempId}><img src={u.url} alt="" /></div>
                   ))}
-                  {currentPhotos.length + currentUploads.length < MAX_PHOTOS && (
+                  {currentPhotos.length + currentUploads.length < MAX_PHOTOS && freeRoom <= 0 && (
+                    <button className="up locked" onClick={() => setUpgrade({ reason: `Free timelines hold ${FREE_PHOTO_LIMIT} photos. A Keepsake has no limit.` })}>
+                      ★ Photo limit reached<br /><u>Upgrade for more</u>
+                    </button>
+                  )}
+                  {currentPhotos.length + currentUploads.length < MAX_PHOTOS && freeRoom > 0 && (
                     <button className={`up${dropOver ? " over" : ""}`} onClick={() => fileInput.current?.click()}
                       onDragOver={(e) => { e.preventDefault(); setDropOver(true); }} onDragLeave={() => setDropOver(false)}
                       onDrop={(e) => { e.preventDefault(); setDropOver(false); if (e.dataTransfer.files.length) addFiles(current.id, e.dataTransfer.files); }}>
@@ -378,7 +451,10 @@ export default function Editor() {
                 </div>
                 <input ref={fileInput} type="file" accept="image/*" multiple hidden
                   onChange={(e) => { if (e.target.files) addFiles(current.id, e.target.files); e.target.value = ""; }} />
-                <p className="hint">Photos are resized on your device before upload. Up to {MAX_PHOTOS} per moment.</p>
+                <p className="hint">
+                  Photos are resized on your device before upload. Up to {MAX_PHOTOS} per moment.
+                  {!keepsake && <> This timeline uses {photos.length} of {FREE_PHOTO_LIMIT} free photos. <button className="link" onClick={() => setUpgrade({})}>Remove the limit</button></>}
+                </p>
                 <button className="btn danger sm" style={{ marginTop: 28 }} onClick={() => deleteMoment(current)}>Delete this moment</button>
               </div>
             )}
@@ -464,12 +540,36 @@ export default function Editor() {
               </label>
               {tl.cover_path && <button className="btn ghost sm" onClick={() => setCover(null)}>Remove</button>}
             </div>
-            <label htmlFor="slug">Web address</label>
+            <label htmlFor="slug">Web address {!keepsake && <span className="kp">★ Keepsake</span>}</label>
             <div className="slugrow">
               <span>{typeof window === "undefined" ? "" : window.location.host}/</span>
-              <input id="slug" className="inp" value={slugDraft} onChange={(e) => setSlugDraft(e.target.value)} onBlur={saveSlug} />
+              <input id="slug" className="inp" value={slugDraft} disabled={!keepsake} onChange={(e) => setSlugDraft(e.target.value)} onBlur={saveSlug} />
             </div>
-            {slugError ? <div className="msg" role="alert">{slugError}</div> : <p className="hint">Changing this breaks any link you have already shared.</p>}
+            {!keepsake ? <p className="hint">Choose your own address, like /grandpa-joe, with a Keepsake. <button className="link" onClick={() => setUpgrade({ reason: "Choosing your own web address is part of Keepsake." })}>Upgrade</button></p>
+              : slugError ? <div className="msg" role="alert">{slugError}</div> : <p className="hint">Changing this breaks any link you have already shared.</p>}
+            <label htmlFor="pw">Password {!keepsake && <span className="kp">★ Keepsake</span>}</label>
+            {keepsake ? (
+              <>
+                <div className="share">
+                  <input id="pw" className="inp" type="text" autoComplete="off" style={{ flex: 1, minWidth: 160 }} value={pwDraft}
+                    placeholder={tl.has_password ? "Type a new password to change it" : "Leave empty for anyone with the link"} onChange={(e) => setPwDraft(e.target.value)} />
+                  <button className="btn ghost sm" disabled={!pwDraft.trim()} onClick={() => savePassword()}>Save</button>
+                  {tl.has_password && <button className="btn ghost sm" onClick={() => savePassword(true)}>Remove</button>}
+                </div>
+                <p className="hint">{pwMsg || (tl.has_password ? "This page asks visitors for a password." : "Visitors don't need a password.")}</p>
+              </>
+            ) : (
+              <p className="hint">Keep the page private behind a password with a Keepsake. <button className="link" onClick={() => setUpgrade({ reason: "Password protection is part of Keepsake." })}>Upgrade</button></p>
+            )}
+            <label>Memories from visitors {!keepsake && <span className="kp">★ Keepsake</span>}</label>
+            {keepsake ? (
+              <label className="toggle">
+                <input type="checkbox" checked={tl.allow_suggestions !== false} onChange={(e) => patchTimeline({ allow_suggestions: e.target.checked })} />
+                <span>Show an &ldquo;Add a memory&rdquo; button. You approve each one before it appears.</span>
+              </label>
+            ) : (
+              <p className="hint">Let family and friends add their own memories and photos, with your approval. <button className="link" onClick={() => setUpgrade({ reason: "Memories from family and friends are part of Keepsake." })}>Upgrade</button></p>
+            )}
             <label>Sharing</label>
             <div className="share">
               <span className={`pill${tl.published ? " live" : ""}`}>{tl.published ? "● Published" : "Draft: only you can see it"}</span>
@@ -479,7 +579,7 @@ export default function Editor() {
                   <button className="btn ghost sm" onClick={unpublish}>Unpublish</button>
                 </>
               ) : (
-                <button className="btn sm" onClick={publish}>{tl.paid_at ? "Publish again" : "Publish (uses 1 credit)"}</button>
+                <button className="btn sm" onClick={publish}>Publish</button>
               )}
             </div>
             <button className="btn danger sm" style={{ marginTop: 36 }} onClick={deleteTimeline}>Delete this timeline</button>
@@ -487,11 +587,50 @@ export default function Editor() {
           <div className="stage"><div className="frame">{preview}</div></div>
         </div>
       )}
+      {tab === "memories" && (
+        <div className="app details">
+          <div className="main">
+            <h2 className="ttl">Memories from visitors</h2>
+            {!keepsake ? (
+              <div className="empty-card">
+                <p>With a Keepsake, the shared page gets an &ldquo;Add a memory&rdquo; button. Family and friends can send a moment with photos, and it shows up here for you to approve before anyone else sees it.</p>
+                <button className="btn" onClick={() => setUpgrade({ reason: "Memories from family and friends are part of Keepsake." })}>★ Upgrade for $19</button>
+              </div>
+            ) : suggestions.length === 0 ? (
+              <div className="empty-card">
+                <p>No memories waiting. {tl.published
+                  ? <>Share the link and visitors can add theirs with the &ldquo;Add a memory&rdquo; button.</>
+                  : <>Publish the timeline and visitors can add theirs with the &ldquo;Add a memory&rdquo; button.</>}
+                  {tl.allow_suggestions === false && <> The button is currently turned off in Page details.</>}</p>
+              </div>
+            ) : (
+              suggestions.map((sg) => (
+                <div className="sugg" key={sg.id}>
+                  <div className="who"><b>{sg.name}</b> shared a memory · {new Date(sg.created_at).toLocaleDateString()}</div>
+                  <h3>{sg.title}</h3>
+                  {sg.happened_on && <time>{formatMomentDate(sg)}</time>}
+                  {sg.story && <p>{sg.story}</p>}
+                  {sg.photo_paths.length > 0 && (
+                    <div className="sp">{sg.photo_paths.map((p) => <img key={p} src={photoUrl(p)} alt="" />)}</div>
+                  )}
+                  <div className="share">
+                    <button className="btn sm" disabled={reviewing === sg.id} onClick={() => review(sg, "approve")}>Add to the timeline</button>
+                    <button className="btn ghost sm" disabled={reviewing === sg.id} onClick={() => review(sg, "decline")}>Decline</button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="stage"><div className="frame">{preview}</div></div>
+        </div>
+      )}
       {tab === "preview" && <div className="mpreview">{preview}</div>}
 
       <nav className="mtabs" aria-label="Editor sections">
-        {([["moments", "Moments"], ["design", "Customise"], ["details", "Details"], ["preview", "Preview"]] as [Tab, string][]).map(([t, label]) => (
-          <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{label}</button>
+        {([["moments", "Moments"], ["design", "Look"], ["details", "Details"], ["memories", "Memories"], ["preview", "Preview"]] as [Tab, string][]).map(([t, label]) => (
+          <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+            {label}{t === "memories" && suggestions.length > 0 && <b className="count">{suggestions.length}</b>}
+          </button>
         ))}
       </nav>
     </>

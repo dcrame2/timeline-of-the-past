@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/Site";
 import TimelineView from "@/components/TimelineView";
 import { demoMoments, demoPhotos, demoTimeline } from "@/lib/demo";
 import { STOCK, stock } from "@/lib/stock";
-import { PACKS, TEMPLATES } from "@/lib/types";
+import { FREE_PHOTO_LIMIT, KEEPSAKE_PERKS, TEMPLATES } from "@/lib/types";
 
 const polaroids = [
   { id: STOCK.weddingCouple, cap: "Wedding day, 1969", cls: "p1" },
@@ -28,16 +28,17 @@ const features = [
   ["Your colours, your fonts", "Pick any colour, pair headings with body text, round the photos or keep them square."],
   ["Oldest or newest first", "Tell the story from the beginning, or start with today and look back."],
   ["Photos that just work", "Drop in pictures from your camera roll. We resize them for you before they upload."],
-  ["Private by default", "Only people with the link can see it, and search engines are asked to stay away."],
-  ["Change it anytime", "Add a moment next year. Edits show up on the shared page as soon as you save."],
+  ["Memories from everyone", "Family and friends can add their own stories and photos. You approve each one first."],
+  ["Private by default", "Only people with the link can see it, search engines are asked to stay away, and Keepsakes can add a password."],
 ];
 
 const faqs = [
   ["Do people need an account to see it?", "No. Anyone with the link can open it on any device, no app or sign-up needed."],
-  ["Who can see my timeline?", "Only people you send the link to. Timelines aren't listed anywhere, we ask search engines not to index them, and you can unpublish at any time."],
-  ["How many photos can I add?", "As many moments as you like, with up to 12 photos each."],
-  ["What does it cost?", "Building and previewing are free. Publishing a timeline uses one credit: $10 for one, or save with a pack of three or five. Credits never expire."],
-  ["Can I change it after it's published?", "Yes. Edit the moments, photos or design whenever you like and the shared page updates when you save. Unpublishing and republishing is free."],
+  ["Who can see my timeline?", "Only people you send the link to. Timelines aren't listed anywhere, we ask search engines not to index them, and you can unpublish at any time. Keepsakes can also add a password."],
+  ["Can family add their own memories?", "Yes, on a Keepsake. Visitors tap \"Add a memory\", write a few lines and add up to three photos. It waits in your Memories inbox until you approve it."],
+  ["How many photos can I add?", "Free timelines hold 25 photos. A Keepsake has no total limit, with up to 12 photos per moment."],
+  ["What does it cost?", "Building and sharing are free. Upgrading a timeline to a Keepsake is a one-time $19, or $49 for three. There's no subscription."],
+  ["Can I change it after it's published?", "Yes. Edit the moments, photos or design whenever you like and the shared page updates when you save."],
   ["Can I make one for someone who has passed away?", "Yes, and many people do. The calmer templates with animation turned down work well for a service or a remembrance page."],
 ];
 
@@ -63,7 +64,7 @@ export default function Home() {
             <Link href="/login?mode=signup" className="btn">Start a timeline, free</Link>
             <Link href="/example" className="btn ghost">See an example</Link>
           </div>
-          <small>Build it for free. Pay once when you&apos;re ready to share it.</small>
+          <small>Free to build and share. Upgrade to a Keepsake for $19, once.</small>
         </div>
         <div className="stack" aria-hidden>
           {polaroids.map((p, i) => (
@@ -131,23 +132,37 @@ export default function Home() {
 
       <section className="how" id="pricing">
         <div className="price">
-          <h2>Pay once per timeline</h2>
-          <p>No subscription. Building and previewing is free.</p>
+          <h2>Free to make. $19 to make it a Keepsake.</h2>
+          <p>No subscription. Pay once for the timelines that matter most.</p>
           <div className="plans">
-            {PACKS.map((p, i) => (
-              <div className={`plan${i === 1 ? " best" : ""}`} key={p.id}>
-                {i === 1 && <div className="tag">Most popular</div>}
-                <h4>{p.name}</h4>
-                <div className="amt">${p.price} {p.note && <small>{p.note}</small>}</div>
-                <ul>
-                  <li>Unlimited moments, 12 photos each</li>
-                  <li>Every template, fully customisable</li>
-                  <li>A private link you can share with anyone</li>
-                  <li>Credits never expire</li>
-                </ul>
-                <Link href="/login?mode=signup" className={`btn sm${i === 1 ? "" : " ghost"}`}>Get started</Link>
-              </div>
-            ))}
+            <div className="plan">
+              <h4>Free</h4>
+              <div className="amt">$0</div>
+              <ul>
+                <li>Build and share as many timelines as you like</li>
+                <li>All five templates, every colour and font</li>
+                <li>Up to {FREE_PHOTO_LIMIT} photos per timeline</li>
+                <li>Small &ldquo;Made with timelinethat&rdquo; badge</li>
+              </ul>
+              <Link href="/login?mode=signup" className="btn sm ghost">Start free</Link>
+            </div>
+            <div className="plan best">
+              <div className="tag">Most popular</div>
+              <h4>Keepsake</h4>
+              <div className="amt">$19 <small>per timeline, once</small></div>
+              <ul>{KEEPSAKE_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
+              <Link href="/login?mode=signup" className="btn sm">Start free, upgrade anytime</Link>
+            </div>
+            <div className="plan">
+              <h4>Family pack</h4>
+              <div className="amt">$49 <small>save $8</small></div>
+              <ul>
+                <li>Three Keepsakes to use on any timelines</li>
+                <li>One for each grandparent, or each kid</li>
+                <li>Credits never expire</li>
+              </ul>
+              <Link href="/login?mode=signup" className="btn sm ghost">Get started</Link>
+            </div>
           </div>
         </div>
       </section>

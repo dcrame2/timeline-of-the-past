@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import Stripe from "stripe";
-import { anonClient, PACK_PRICES } from "@/lib/server";
+import { PACK_PRICES, requestUser, serviceClient } from "@/lib/server";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -8,12 +8,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
   // Who is buying comes from the verified sign-in token, never from the request body.
-  const token = (req.headers.authorization || "").replace(/^Bearer /, "");
-  const { data, error } = await anonClient().auth.getUser(token);
-  if (error || !data.user) return res.status(401).json({ error: "Please sign in again." });
+  const user = await requestUser(req);
+  if (!user) return res.status(401).json({ error: "Please sign in again." });
 
-  const pack = PACK_PRICES[String(req.body?.pack)];
-  if (!pack) return res.status(400).json({ error: "Unknown pack." });
+  const packId = String(req.body?.pack);
+  const pack = PACK_PRICES[packId];
+  if (!pack?.price) return res.status(400).json({ error: "Unknown pack." });
+
+  // Optional: the timeline to upgrade straight after payment. It must be the buyer's own.
+  let timelineId: string | null = null;
+  if (req.body?.timelineId) {
+    const { data } = await serviceClient().from("timelines").select("id, owner_id, paid_at").eq("id", String(req.body.timelineId)).maybeSingle();
+    if (!data || data.owner_id !== user.id) return res.status(404).json({ error: "Timeline not found." });
+    if (data.paid_at) return res.status(400).json({ error: "This timeline is already a Keepsake." });
+    timelineId = data.id;
+  }
 
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -21,11 +30,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: [{ price: pack.price, quantity: 1 }],
-      client_reference_id: data.user.id,
-      customer_email: data.user.email,
-      metadata: { user_id: data.user.id, pack: String(req.body.pack) },
-      success_url: `${origin}/billing?success=1`,
-      cancel_url: `${origin}/billing`,
+      client_reference_id: user.id,
+      customer_email: user.email,
+      metadata: { user_id: user.id, pack: packId, ...(timelineId ? { timeline_id: timelineId } : {}) },
+      success_url: timelineId ? `${origin}/t/${timelineId}?upgraded=1` : `${origin}/billing?success=1`,
+      cancel_url: timelineId ? `${origin}/t/${timelineId}` : `${origin}/billing`,
     });
     return res.status(200).json({ url: session.url });
   } catch (err) {
